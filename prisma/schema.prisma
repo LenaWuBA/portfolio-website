@@ -1,0 +1,85 @@
+// Networking Tracker database schema (Phase 2).
+//
+// Three related models: Organization 1-< Contact 1-< Interaction.
+//
+// Legacy compatibility with data/networking.json (src/lib/networking.js):
+// - Contact keeps `status` (ContactStatus mirrors NETWORKING_STATUSES),
+//   `contactDate`, `notes`, `createdAt`, `updatedAt`, and UUID string ids
+//   so existing records can be seeded without losing fields or timestamps.
+// - The legacy free-text `company` field becomes the optional `organization`
+//   relation and will be mapped during seeding in a later phase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContactStatus {
+  new
+  follow_up @map("follow-up")
+  connected
+  archived
+}
+
+enum InteractionType {
+  call
+  email
+  meeting
+  event
+  other
+}
+
+model Organization {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  industry String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contacts Contact[]
+
+  @@map("organizations")
+}
+
+model Contact {
+  id       String  @id @default(uuid())
+  name     String
+  jobTitle String?
+  email    String?
+  notes    String? @db.Text
+
+  // Legacy fields preserved from the JSON storage format.
+  status      ContactStatus @default(new)
+  contactDate DateTime?     @db.Date
+
+  organizationId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  interactions Interaction[]
+
+  @@index([organizationId])
+  @@map("contacts")
+}
+
+model Interaction {
+  id    String          @id @default(uuid())
+  type  InteractionType
+  date  DateTime        @db.Date
+  notes String?         @db.Text
+
+  contactId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([contactId])
+  @@map("interactions")
+}
