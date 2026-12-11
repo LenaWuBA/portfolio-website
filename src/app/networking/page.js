@@ -11,11 +11,12 @@ export default function NetworkingPage() {
         Networking Tracker
       </h1>
       <p className="mt-3 max-w-2xl leading-7 text-slate-600">
-        Keep track of the professional contacts you meet and the follow-ups
-        that keep those relationships strong. Add a record for each new
-        connection, update its status as you follow up, and remove entries you
-        no longer need. Records are stored on the server in a JSON file
-        through the REST API.
+        A personal CRM for your professional network, backed by PostgreSQL.
+        Track organizations, the contacts you meet there, and the history of
+        calls, emails, and meetings you have with each contact. Add a record
+        for each new connection, update its status as you follow up, and
+        review every interaction along the way. Everything is stored in the
+        database through the REST API.
       </p>
 
       <NetworkingTracker />

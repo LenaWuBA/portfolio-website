@@ -3,28 +3,37 @@
 import { useState } from "react";
 import {
   COMPANY_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  JOB_TITLE_MAX_LENGTH,
   NAME_MAX_LENGTH,
   NETWORKING_STATUS_LABELS,
   NETWORKING_STATUSES,
   NOTES_MAX_LENGTH,
 } from "@/lib/networking-constants";
-import { errorInputClasses, inputClasses } from "@/components/goals/FieldError";
+import FieldError, { errorInputClasses, inputClasses } from "@/components/goals/FieldError";
 
 export default function NetworkingForm({
   initialContact = null,
+  organizations = [],
   submitLabel,
   onSubmit,
   onCancel = null,
 }) {
   const isEditing = Boolean(initialContact);
   const idPrefix = isEditing ? "edit" : "new";
+  const initialOrgChoice = initialContact?.organizationId
+    ? `org:${initialContact.organizationId}`
+    : "none";
+  const [orgChoice, setOrgChoice] = useState(initialOrgChoice);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function validateLocally(values) {
+  function validateLocally(values, organizationChoice) {
     const errors = {};
     if (!values.name) errors.name = "Please enter a name.";
-    if (!values.company) errors.company = "Please enter a company.";
+    if (organizationChoice === "new" && !values.company) {
+      errors.company = "Please enter a company for the new organization.";
+    }
     if (!values.contactDate) errors.contactDate = "Please enter the contact date.";
     if (!values.status) errors.status = "Please choose a status.";
     return errors;
@@ -36,13 +45,15 @@ export default function NetworkingForm({
     const formData = new FormData(form);
     const values = {
       name: String(formData.get("name") ?? "").trim(),
+      jobTitle: String(formData.get("jobTitle") ?? "").trim(),
+      email: String(formData.get("email") ?? "").trim(),
       company: String(formData.get("company") ?? "").trim(),
       contactDate: String(formData.get("contactDate") ?? "").trim(),
       status: String(formData.get("status") ?? "").trim(),
       notes: String(formData.get("notes") ?? "").trim(),
     };
 
-    const localErrors = validateLocally(values);
+    const localErrors = validateLocally(values, orgChoice);
     if (Object.keys(localErrors).length > 0) {
       setErrors(localErrors);
       return;
@@ -50,9 +61,21 @@ export default function NetworkingForm({
 
     setErrors({});
     setIsSubmitting(true);
+    const payload = {
+      name: values.name,
+      jobTitle: values.jobTitle,
+      email: values.email,
+      contactDate: values.contactDate,
+      status: values.status,
+      notes: values.notes,
+      organizationId: orgChoice.startsWith("org:")
+        ? orgChoice.slice(4)
+        : "",
+      company: orgChoice === "new" ? values.company : "",
+    };
     let result;
     try {
-      result = (await onSubmit(values)) ?? { ok: true, errors: {} };
+      result = (await onSubmit(payload)) ?? { ok: true, errors: {} };
     } catch {
       result = { ok: false, errors: {} };
     }
@@ -60,6 +83,7 @@ export default function NetworkingForm({
 
     if (result.ok) {
       setErrors({});
+      setOrgChoice("none");
       if (!isEditing) {
         form.reset();
       }
@@ -70,63 +94,131 @@ export default function NetworkingForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <div>
-        <label
-          htmlFor={`${idPrefix}-networking-name`}
-          className="block text-sm font-semibold text-slate-900"
-        >
-          Name <span aria-hidden="true">*</span>
-          <span className="sr-only">(required)</span>
-        </label>
-        <input
-          type="text"
-          id={`${idPrefix}-networking-name`}
-          name="name"
-          defaultValue={initialContact?.name ?? ""}
-          maxLength={NAME_MAX_LENGTH}
-          required
-          aria-required="true"
-          aria-invalid={errors.name ? "true" : undefined}
-          aria-describedby={errors.name ? `${idPrefix}-networking-name-error` : undefined}
-          placeholder="Who did you meet?"
-          className={errors.name ? errorInputClasses : inputClasses}
-        />
-        {errors.name && (
-          <p id={`${idPrefix}-networking-name-error`} className="mt-2 text-sm text-red-700">
-            {errors.name}
-          </p>
-        )}
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor={`${idPrefix}-networking-name`}
+            className="block text-sm font-semibold text-slate-900"
+          >
+            Name <span aria-hidden="true">*</span>
+            <span className="sr-only">(required)</span>
+          </label>
+          <input
+            type="text"
+            id={`${idPrefix}-networking-name`}
+            name="name"
+            defaultValue={initialContact?.name ?? ""}
+            maxLength={NAME_MAX_LENGTH}
+            required
+            aria-required="true"
+            aria-invalid={errors.name ? "true" : undefined}
+            aria-describedby={errors.name ? `${idPrefix}-networking-name-error` : undefined}
+            placeholder="Who did you meet?"
+            className={errors.name ? errorInputClasses : inputClasses}
+          />
+          <FieldError id={`${idPrefix}-networking-name-error`} message={errors.name} />
+        </div>
+
+        <div>
+          <label
+            htmlFor={`${idPrefix}-networking-jobtitle`}
+            className="block text-sm font-semibold text-slate-900"
+          >
+            Job title <span className="sr-only">(optional)</span>
+          </label>
+          <input
+            type="text"
+            id={`${idPrefix}-networking-jobtitle`}
+            name="jobTitle"
+            defaultValue={initialContact?.jobTitle ?? ""}
+            maxLength={JOB_TITLE_MAX_LENGTH}
+            aria-invalid={errors.jobTitle ? "true" : undefined}
+            aria-describedby={errors.jobTitle ? `${idPrefix}-networking-jobtitle-error` : undefined}
+            placeholder="Optional: their role"
+            className={errors.jobTitle ? errorInputClasses : inputClasses}
+          />
+          <FieldError id={`${idPrefix}-networking-jobtitle-error`} message={errors.jobTitle} />
+        </div>
       </div>
 
       <div>
         <label
-          htmlFor={`${idPrefix}-networking-company`}
+          htmlFor={`${idPrefix}-networking-organization`}
           className="block text-sm font-semibold text-slate-900"
         >
-          Company <span aria-hidden="true">*</span>
-          <span className="sr-only">(required)</span>
+          Organization <span className="sr-only">(optional)</span>
         </label>
-        <input
-          type="text"
-          id={`${idPrefix}-networking-company`}
-          name="company"
-          defaultValue={initialContact?.company ?? ""}
-          maxLength={COMPANY_MAX_LENGTH}
-          required
-          aria-required="true"
-          aria-invalid={errors.company ? "true" : undefined}
-          aria-describedby={errors.company ? `${idPrefix}-networking-company-error` : undefined}
-          placeholder="Where do they work?"
-          className={errors.company ? errorInputClasses : inputClasses}
-        />
-        {errors.company && (
-          <p id={`${idPrefix}-networking-company-error`} className="mt-2 text-sm text-red-700">
-            {errors.company}
-          </p>
+        <select
+          id={`${idPrefix}-networking-organization`}
+          name="organizationChoice"
+          value={orgChoice}
+          onChange={(event) => setOrgChoice(event.target.value)}
+          className={inputClasses}
+        >
+          <option value="none">No organization</option>
+          <option value="new">New organization...</option>
+          {organizations.map((organization) => (
+            <option key={organization.id} value={`org:${organization.id}`}>
+              {organization.name}
+            </option>
+          ))}
+        </select>
+        <p className="mt-2 text-xs text-slate-500">
+          Choose an existing organization to reuse it, pick “New organization…” to
+          create one, or leave as no organization.
+        </p>
+        {errors.organizationId && (
+          <FieldError id={`${idPrefix}-networking-organization-error`} message={errors.organizationId} />
         )}
       </div>
+
+      {orgChoice === "new" && (
+        <div>
+          <label
+            htmlFor={`${idPrefix}-networking-company`}
+            className="block text-sm font-semibold text-slate-900"
+          >
+            New organization name <span aria-hidden="true">*</span>
+            <span className="sr-only">(required)</span>
+          </label>
+          <input
+            type="text"
+            id={`${idPrefix}-networking-company`}
+            name="company"
+            maxLength={COMPANY_MAX_LENGTH}
+            required
+            aria-required="true"
+            aria-invalid={errors.company ? "true" : undefined}
+            aria-describedby={errors.company ? `${idPrefix}-networking-company-error` : undefined}
+            placeholder="Where do they work?"
+            className={errors.company ? errorInputClasses : inputClasses}
+          />
+          <FieldError id={`${idPrefix}-networking-company-error`} message={errors.company} />
+        </div>
+      )}
 
       <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor={`${idPrefix}-networking-email`}
+            className="block text-sm font-semibold text-slate-900"
+          >
+            Email <span className="sr-only">(optional)</span>
+          </label>
+          <input
+            type="email"
+            id={`${idPrefix}-networking-email`}
+            name="email"
+            defaultValue={initialContact?.email ?? ""}
+            maxLength={EMAIL_MAX_LENGTH}
+            aria-invalid={errors.email ? "true" : undefined}
+            aria-describedby={errors.email ? `${idPrefix}-networking-email-error` : undefined}
+            placeholder="Optional: their email address"
+            className={errors.email ? errorInputClasses : inputClasses}
+          />
+          <FieldError id={`${idPrefix}-networking-email-error`} message={errors.email} />
+        </div>
+
         <div>
           <label
             htmlFor={`${idPrefix}-networking-date`}
@@ -146,43 +238,35 @@ export default function NetworkingForm({
             aria-describedby={errors.contactDate ? `${idPrefix}-networking-date-error` : undefined}
             className={errors.contactDate ? errorInputClasses : inputClasses}
           />
-          {errors.contactDate && (
-            <p id={`${idPrefix}-networking-date-error`} className="mt-2 text-sm text-red-700">
-              {errors.contactDate}
-            </p>
-          )}
+          <FieldError id={`${idPrefix}-networking-date-error`} message={errors.contactDate} />
         </div>
+      </div>
 
-        <div>
-          <label
-            htmlFor={`${idPrefix}-networking-status`}
-            className="block text-sm font-semibold text-slate-900"
-          >
-            Status <span aria-hidden="true">*</span>
-            <span className="sr-only">(required)</span>
-          </label>
-          <select
-            id={`${idPrefix}-networking-status`}
-            name="status"
-            defaultValue={initialContact?.status ?? NETWORKING_STATUSES[0]}
-            required
-            aria-required="true"
-            aria-invalid={errors.status ? "true" : undefined}
-            aria-describedby={errors.status ? `${idPrefix}-networking-status-error` : undefined}
-            className={errors.status ? errorInputClasses : inputClasses}
-          >
-            {NETWORKING_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {NETWORKING_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-          {errors.status && (
-            <p id={`${idPrefix}-networking-status-error`} className="mt-2 text-sm text-red-700">
-              {errors.status}
-            </p>
-          )}
-        </div>
+      <div>
+        <label
+          htmlFor={`${idPrefix}-networking-status`}
+          className="block text-sm font-semibold text-slate-900"
+        >
+          Status <span aria-hidden="true">*</span>
+          <span className="sr-only">(required)</span>
+        </label>
+        <select
+          id={`${idPrefix}-networking-status`}
+          name="status"
+          defaultValue={initialContact?.status ?? NETWORKING_STATUSES[0]}
+          required
+          aria-required="true"
+          aria-invalid={errors.status ? "true" : undefined}
+          aria-describedby={errors.status ? `${idPrefix}-networking-status-error` : undefined}
+          className={errors.status ? errorInputClasses : inputClasses}
+        >
+          {NETWORKING_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {NETWORKING_STATUS_LABELS[status]}
+            </option>
+          ))}
+        </select>
+        <FieldError id={`${idPrefix}-networking-status-error`} message={errors.status} />
       </div>
 
       <div>
@@ -203,11 +287,7 @@ export default function NetworkingForm({
           placeholder="Optional: how you met, follow-up ideas, referrals"
           className={errors.notes ? errorInputClasses : inputClasses}
         />
-        {errors.notes && (
-          <p id={`${idPrefix}-networking-notes-error`} className="mt-2 text-sm text-red-700">
-            {errors.notes}
-          </p>
-        )}
+        <FieldError id={`${idPrefix}-networking-notes-error`} message={errors.notes} />
       </div>
 
       <div className="flex flex-wrap gap-3">

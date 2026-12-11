@@ -3,11 +3,13 @@ import {
   deleteNetworkingContact,
   getNetworkingContactById,
   logApiRequest,
+  organizationExists,
   updateNetworkingContact,
 } from "@/lib/networking";
 import {
   normalizeNetworkingValues,
   validateNetworkingFields,
+  validateOptionalContactFields,
 } from "@/lib/networking-constants";
 
 const ENDPOINT = "/api/networking/:id";
@@ -15,6 +17,26 @@ const ENDPOINT = "/api/networking/:id";
 function respond(method, status, payload) {
   logApiRequest(method, ENDPOINT, status);
   return NextResponse.json(payload, { status });
+}
+
+async function validateContactRequest(values) {
+  const errors = {
+    ...validateNetworkingFields(
+      values.name,
+      values.company,
+      values.contactDate,
+      values.status,
+      values.notes
+    ),
+    ...validateOptionalContactFields(values),
+  };
+  if (!errors.organizationId && values.organizationId) {
+    const exists = await organizationExists(values.organizationId);
+    if (!exists) {
+      errors.organizationId = "Selected organization no longer exists.";
+    }
+  }
+  return errors;
 }
 
 function invalidIdResponse(method) {
@@ -88,13 +110,7 @@ export async function PUT(request, { params }) {
   }
 
   const values = normalizeNetworkingValues(body);
-  const errors = validateNetworkingFields(
-    values.name,
-    values.company,
-    values.contactDate,
-    values.status,
-    values.notes
-  );
+  const errors = await validateContactRequest(values);
   if (Object.keys(errors).length > 0) {
     return validationErrorResponse(request.method, errors);
   }
@@ -144,15 +160,12 @@ export async function PATCH(request, { params }) {
       contactDate: body?.contactDate ?? existing.contactDate,
       status: body?.status ?? existing.status,
       notes: body?.notes ?? existing.notes,
+      jobTitle: body?.jobTitle ?? existing.jobTitle,
+      email: body?.email ?? existing.email,
+      organizationId: body?.organizationId ?? existing.organizationId,
     });
 
-    const errors = validateNetworkingFields(
-      merged.name,
-      merged.company,
-      merged.contactDate,
-      merged.status,
-      merged.notes
-    );
+    const errors = await validateContactRequest(merged);
     if (Object.keys(errors).length > 0) {
       return validationErrorResponse(request.method, errors);
     }

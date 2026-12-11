@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import {
   createNetworkingContact,
   logApiRequest,
+  organizationExists,
   readNetworkingContacts,
 } from "@/lib/networking";
 import {
   normalizeNetworkingValues,
   validateNetworkingFields,
+  validateOptionalContactFields,
 } from "@/lib/networking-constants";
 
 const ENDPOINT = "/api/networking";
@@ -14,6 +16,26 @@ const ENDPOINT = "/api/networking";
 function respond(method, status, payload) {
   logApiRequest(method, ENDPOINT, status);
   return NextResponse.json(payload, { status });
+}
+
+async function validateContactRequest(values) {
+  const errors = {
+    ...validateNetworkingFields(
+      values.name,
+      values.company,
+      values.contactDate,
+      values.status,
+      values.notes
+    ),
+    ...validateOptionalContactFields(values),
+  };
+  if (!errors.organizationId && values.organizationId) {
+    const exists = await organizationExists(values.organizationId);
+    if (!exists) {
+      errors.organizationId = "Selected organization no longer exists.";
+    }
+  }
+  return errors;
 }
 
 export async function GET(request) {
@@ -47,13 +69,7 @@ export async function POST(request) {
   }
 
   const values = normalizeNetworkingValues(body);
-  const errors = validateNetworkingFields(
-    values.name,
-    values.company,
-    values.contactDate,
-    values.status,
-    values.notes
-  );
+  const errors = await validateContactRequest(values);
   if (Object.keys(errors).length > 0) {
     return respond(request.method, 400, {
       status: "error",

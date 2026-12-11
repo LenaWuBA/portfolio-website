@@ -1,6 +1,8 @@
 export const NAME_MAX_LENGTH = 100;
 export const COMPANY_MAX_LENGTH = 100;
 export const NOTES_MAX_LENGTH = 1000;
+export const JOB_TITLE_MAX_LENGTH = 100;
+export const EMAIL_MAX_LENGTH = 254;
 
 export const NETWORKING_STATUSES = [
   "new",
@@ -27,6 +29,16 @@ export function isValidContactDate(value) {
   return date.toISOString().slice(0, 10) === value;
 }
 
+export function isValidContactEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+export function isValidOrganizationId(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value
+  );
+}
+
 export function validateNetworkingFields(
   name,
   company,
@@ -42,9 +54,8 @@ export function validateNetworkingFields(
     errors.name = `Name must be ${NAME_MAX_LENGTH} characters or fewer.`;
   }
 
-  if (!company) {
-    errors.company = "Please enter a company.";
-  } else if (company.length > COMPANY_MAX_LENGTH) {
+  // Company is optional: a contact may have no organization.
+  if (company.length > COMPANY_MAX_LENGTH) {
     errors.company = `Company must be ${COMPANY_MAX_LENGTH} characters or fewer.`;
   }
 
@@ -68,6 +79,26 @@ export function validateNetworkingFields(
   return errors;
 }
 
+export function validateOptionalContactFields(values) {
+  const errors = {};
+
+  if (values.jobTitle.length > JOB_TITLE_MAX_LENGTH) {
+    errors.jobTitle = `Job title must be ${JOB_TITLE_MAX_LENGTH} characters or fewer.`;
+  }
+
+  if (values.email && !isValidContactEmail(values.email)) {
+    errors.email = "Please enter a valid email address.";
+  } else if (values.email.length > EMAIL_MAX_LENGTH) {
+    errors.email = `Email must be ${EMAIL_MAX_LENGTH} characters or fewer.`;
+  }
+
+  if (values.organizationId && !isValidOrganizationId(values.organizationId)) {
+    errors.organizationId = "Please select a valid organization.";
+  }
+
+  return errors;
+}
+
 export function normalizeNetworkingValues(body) {
   return {
     name: String(body?.name ?? "").trim(),
@@ -75,5 +106,8 @@ export function normalizeNetworkingValues(body) {
     contactDate: String(body?.contactDate ?? "").trim(),
     status: String(body?.status ?? "").trim(),
     notes: String(body?.notes ?? "").trim(),
+    jobTitle: String(body?.jobTitle ?? "").trim(),
+    email: String(body?.email ?? "").trim(),
+    organizationId: String(body?.organizationId ?? "").trim(),
   };
 }

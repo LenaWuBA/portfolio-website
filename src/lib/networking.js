@@ -3,7 +3,10 @@ import {
   NAME_MAX_LENGTH,
   COMPANY_MAX_LENGTH,
   NOTES_MAX_LENGTH,
+  JOB_TITLE_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
 } from "./networking-constants";
+import { INTERACTION_NOTES_MAX_LENGTH } from "./interactions-constants";
 
 const STATUS_TO_DB = {
   new: "new",
@@ -23,18 +26,51 @@ export function logApiRequest(method, endpoint, status) {
   console.log(`[networking-api] ${method} ${endpoint} -> ${status}`);
 }
 
+function toDateString(date) {
+  return date ? date.toISOString().slice(0, 10) : "";
+}
+
+function toApiInteraction(interaction) {
+  return {
+    id: interaction.id,
+    type: interaction.type,
+    date: toDateString(interaction.date),
+    notes: interaction.notes ?? "",
+    contactId: interaction.contactId,
+    contactName: interaction.contact?.name,
+    createdAt: interaction.createdAt.toISOString(),
+    updatedAt: interaction.updatedAt.toISOString(),
+  };
+}
+
 function toApiContact(contact) {
   return {
     id: contact.id,
     name: contact.name,
+    jobTitle: contact.jobTitle ?? "",
+    email: contact.email ?? "",
     company: contact.organization?.name ?? "",
-    contactDate: contact.contactDate
-      ? contact.contactDate.toISOString().slice(0, 10)
-      : "",
+    contactDate: toDateString(contact.contactDate),
     status: STATUS_TO_API[contact.status] ?? contact.status,
     notes: contact.notes ?? "",
+    organizationId: contact.organizationId ?? "",
+    organization: contact.organization
+      ? { id: contact.organization.id, name: contact.organization.name }
+      : null,
+    interactions: (contact.interactions ?? []).map(toApiInteraction),
     createdAt: contact.createdAt.toISOString(),
     updatedAt: contact.updatedAt.toISOString(),
+  };
+}
+
+function toApiOrganization(organization) {
+  return {
+    id: organization.id,
+    name: organization.name,
+    industry: organization.industry ?? "",
+    contactCount: organization._count?.contacts,
+    createdAt: organization.createdAt.toISOString(),
+    updatedAt: organization.updatedAt.toISOString(),
   };
 }
 
@@ -55,10 +91,27 @@ async function findOrCreateOrganization(name) {
   });
 }
 
+async function resolveOrganization(values) {
+  if (values.organizationId) {
+    return prisma.organization.findUnique({
+      where: { id: values.organizationId },
+    });
+  }
+  if (!values.company) {
+    return null;
+  }
+  return findOrCreateOrganization(values.company);
+}
+
 export async function readNetworkingContacts() {
   const contacts = await prisma.contact.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    include: { organization: true },
+    include: {
+      organization: true,
+      interactions: {
+        orderBy: [{ date: "desc" }, { createdAt: "asc" }],
+      },
+    },
   });
   return contacts.map(toApiContact);
 }
@@ -66,22 +119,34 @@ export async function readNetworkingContacts() {
 export async function getNetworkingContactById(id) {
   const contact = await prisma.contact.findUnique({
     where: { id },
-    include: { organization: true },
+    include: {
+      organization: true,
+      interactions: {
+        orderBy: [{ date: "desc" }, { createdAt: "asc" }],
+      },
+    },
   });
   return contact ? toApiContact(contact) : null;
 }
 
 export async function createNetworkingContact(values) {
-  const organization = await findOrCreateOrganization(values.company);
+  const organization = await resolveOrganization(values);
+  if (values.organizationId && !organization) {
+    throw new Error("Referenced organization does not exist.");
+  }
   const contact = await prisma.contact.create({
     data: {
       name: values.name.slice(0, NAME_MAX_LENGTH),
-      organizationId: organization.id,
+      jobTitle: values.jobTitle
+        ? values.jobTitle.slice(0, JOB_TITLE_MAX_LENGTH)
+        : null,
+      email: values.email ? values.email.slice(0, EMAIL_MAX_LENGTH) : null,
+      organizationId: organization?.id ?? null,
       contactDate: toDateOrNull(values.contactDate),
       status: STATUS_TO_DB[values.status] ?? "new",
       notes: values.notes.slice(0, NOTES_MAX_LENGTH),
     },
-    include: { organization: true },
+    include: { organization: true, interactions: true },
   });
   return toApiContact(contact);
 }
@@ -91,22 +156,156 @@ export async function updateNetworkingContact(id, values) {
   if (!existing) {
     return null;
   }
-  const organization = await findOrCreateOrganization(values.company);
+  const organization = await resolveOrganization(values);
+  if (values.organizationId && !organization) {
+    throw new Error("Referenced organization does not exist.");
+  }
   const contact = await prisma.contact.update({
     where: { id },
     data: {
       name: values.name.slice(0, NAME_MAX_LENGTH),
-      organizationId: organization.id,
+      jobTitle: values.jobTitle
+        ? values.jobTitle.slice(0, JOB_TITLE_MAX_LENGTH)
+        : null,
+      email: values.email ? values.email.slice(0, EMAIL_MAX_LENGTH) : null,
+      organizationId: organization?.id ?? null,
       contactDate: toDateOrNull(values.contactDate),
       status: STATUS_TO_DB[values.status] ?? "new",
       notes: values.notes.slice(0, NOTES_MAX_LENGTH),
     },
-    include: { organization: true },
+    include: {
+      organization: true,
+      interactions: {
+        orderBy: [{ date: "desc" }, { createdAt: "asc" }],
+      },
+    },
   });
   return toApiContact(contact);
 }
 
 export async function deleteNetworkingContact(id) {
   const result = await prisma.contact.deleteMany({ where: { id } });
+  return result.count > 0;
+}
+
+export async function organizationExists(id) {
+  const count = await prisma.organization.count({ where: { id } });
+  return count > 0;
+}
+
+export async function listOrganizations() {
+  const organizations = await prisma.organization.findMany({
+    orderBy: [{ name: "asc" }],
+    include: { _count: { select: { contacts: true } } },
+  });
+  return organizations.map(toApiOrganization);
+}
+
+export async function getOrganizationById(id) {
+  const organization = await prisma.organization.findUnique({
+    where: { id },
+    include: {
+      _count: { select: { contacts: true } },
+      contacts: {
+        orderBy: [{ name: "asc" }],
+        include: { organization: true, interactions: true },
+      },
+    },
+  });
+  if (!organization) {
+    return null;
+  }
+  return {
+    ...toApiOrganization(organization),
+    contacts: organization.contacts.map(toApiContact),
+  };
+}
+
+export async function createOrganization(values) {
+  const organization = await prisma.organization.create({
+    data: {
+      name: values.name.slice(0, COMPANY_MAX_LENGTH),
+      industry: values.industry
+        ? values.industry.slice(0, COMPANY_MAX_LENGTH)
+        : null,
+    },
+    include: { _count: { select: { contacts: true } } },
+  });
+  return toApiOrganization(organization);
+}
+
+export async function updateOrganization(id, values) {
+  const existing = await prisma.organization.findUnique({ where: { id } });
+  if (!existing) {
+    return null;
+  }
+  const organization = await prisma.organization.update({
+    where: { id },
+    data: {
+      name: values.name.slice(0, COMPANY_MAX_LENGTH),
+      industry: values.industry
+        ? values.industry.slice(0, COMPANY_MAX_LENGTH)
+        : null,
+    },
+    include: { _count: { select: { contacts: true } } },
+  });
+  return toApiOrganization(organization);
+}
+
+export async function deleteOrganization(id) {
+  const result = await prisma.organization.deleteMany({ where: { id } });
+  return result.count > 0;
+}
+
+export async function listInteractions(contactId = null) {
+  const interactions = await prisma.interaction.findMany({
+    where: contactId ? { contactId } : undefined,
+    orderBy: [{ date: "desc" }, { createdAt: "asc" }],
+    include: { contact: { select: { name: true } } },
+  });
+  return interactions.map(toApiInteraction);
+}
+
+export async function getInteractionById(id) {
+  const interaction = await prisma.interaction.findUnique({
+    where: { id },
+    include: { contact: { select: { name: true } } },
+  });
+  return interaction ? toApiInteraction(interaction) : null;
+}
+
+export async function createInteraction(values) {
+  const interaction = await prisma.interaction.create({
+    data: {
+      type: values.type,
+      date: new Date(`${values.date}T00:00:00.000Z`),
+      notes: values.notes.slice(0, INTERACTION_NOTES_MAX_LENGTH),
+      contactId: values.contactId,
+    },
+    include: { contact: { select: { name: true } } },
+  });
+  return toApiInteraction(interaction);
+}
+
+export async function updateInteraction(id, values) {
+  const existing = await prisma.interaction.findUnique({ where: { id } });
+  if (!existing) {
+    return null;
+  }
+  const interaction = await prisma.interaction.update({
+    where: { id },
+    data: {
+      type: values.type,
+      date: new Date(`${values.date}T00:00:00.000Z`),
+      notes: values.notes.slice(0, INTERACTION_NOTES_MAX_LENGTH),
+      contactId: values.contactId,
+    },
+    include: { contact: { select: { name: true } } },
+  });
+  return toApiInteraction(interaction);
+}
+
+export async function deleteInteraction(id) {
+  const result = await prisma.interaction.deleteMany({ where: { id } });
   return result.count > 0;
 }
