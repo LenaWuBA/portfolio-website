@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "node scripts/seed-blog-posts.mjs",
-    "seed:projects": "node scripts/seed-projects.mjs"
+    "seed:projects": "node scripts/seed-projects.mjs",
+    "seed:networking": "node scripts/seed-networking.mjs",
+    "import:networking": "node scripts/import-networking-json.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
