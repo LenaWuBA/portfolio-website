@@ -1,6 +1,6 @@
-﻿# PROMPT_LOG.md 鈥?Development Prompt & Decision Log
+# PROMPT_LOG.md — Development Prompt & Decision Log
 
-**Course:** ISBA2438 鈥?Assignment 2 (Personal Portfolio Website)
+**Course:** ISBA2438 — Assignment 2 (Personal Portfolio Website)
 **Project:** `portfolio-website`
 **Started:** November 8, 2026
 
@@ -9,7 +9,7 @@ as required by the assignment (prompt quality is part of the grade).
 
 ---
 
-## Prompt 1 鈥?Project Setup (November 8, 2026)
+## Prompt 1 — Project Setup (November 8, 2026)
 
 > I am working on Assignment 2 for my ISBA2438 course. I need to build a personal
 > portfolio website using Next.js. Please help me set up a new project with the
@@ -36,7 +36,7 @@ as required by the assignment (prompt quality is part of the grade).
 - **Guardrails:** Explicitly protected the existing `product-inventory-cli`
   project from modification.
 - **Incremental delivery:** Requested setup and verification first, deferring
-  feature implementation to a later step 鈥?a good habit for large builds.
+  feature implementation to a later step — a good habit for large builds.
 - **Verifiable acceptance criteria:** Required the site to run locally via
   `npm run dev` and the default homepage to load before proceeding.
 - **Documentation requirement:** Asked for explanations of generated files and a
@@ -46,30 +46,30 @@ as required by the assignment (prompt quality is part of the grade).
 
 ## Development Decisions Log
 
-### Decision 1 鈥?Scaffold tool and options
+### Decision 1 — Scaffold tool and options
 
 - **What:** Created the project with `create-next-app@latest` using flags:
   `--js --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --turbopack --yes`
 - **Why:**
-  - `--app` 鈫?uses the modern **App Router** (required by the assignment).
-  - `--js` 鈫?**JavaScript** instead of TypeScript (per assignment instructions).
-  - `--tailwind` 鈫?**Tailwind CSS v4** preconfigured for styling.
-  - `--src-dir` 鈫?places application code under `src/`, separating source code
+  - `--app` → uses the modern **App Router** (required by the assignment).
+  - `--js` → **JavaScript** instead of TypeScript (per assignment instructions).
+  - `--tailwind` → **Tailwind CSS v4** preconfigured for styling.
+  - `--src-dir` → places application code under `src/`, separating source code
     from configuration files for a cleaner, more professional structure.
-  - `--import-alias "@/*"` 鈫?enables clean absolute imports like
+  - `--import-alias "@/*"` → enables clean absolute imports like
     `import Button from "@/components/Button"`.
-  - `--eslint` 鈫?includes linting for code quality.
-  - `--turbopack` 鈫?faster development server startup and hot reload.
+  - `--eslint` → includes linting for code quality.
+  - `--turbopack` → faster development server startup and hot reload.
 - **Result:** Next.js 16.4.5, React 19.3.0, Tailwind CSS 4.x, ESLint 9.x.
 
-### Decision 2 鈥?Environment workaround (Windows PowerShell execution policy)
+### Decision 2 — Environment workaround (Windows PowerShell execution policy)
 
 - **What:** The machine's PowerShell execution policy blocks `npm.ps1`/`npx.ps1`,
   so commands were run via `npm.cmd` / `npx.cmd`.
 - **Why:** Required to execute npm on this system without weakening security
   policy globally.
 
-### Decision 3 鈥?Verification before feature work
+### Decision 3 — Verification before feature work
 
 - **What:** Started `npm run dev`, confirmed the server became **Ready in ~0.9s**
   on `http://localhost:3000`, then confirmed the default homepage returned
@@ -78,7 +78,7 @@ as required by the assignment (prompt quality is part of the grade).
 - **Why:** Verifying the baseline before adding features isolates any future
   errors to new code rather than the scaffold.
 
-### Decision 4 鈥?Scope control
+### Decision 4 — Scope control
 
 - **What:** No portfolio features were implemented in this step; only the
   scaffold and its verification were completed, per instructions.
@@ -86,7 +86,7 @@ as required by the assignment (prompt quality is part of the grade).
 
 ---
 
-## Prompt 2 鈥?Build the Main Portfolio Pages (November 8, 2026)
+## Prompt 2 — Build the Main Portfolio Pages (November 8, 2026)
 
 > The initial Next.js project setup is complete. Now let's build the main
 > portfolio pages for Assignment 2. Please work inside the existing
@@ -105,8 +105,8 @@ as required by the assignment (prompt quality is part of the grade).
 >    skills (Business Development, Strategic Partnerships, Python, SQL,
 >    Power BI, Tableau, Machine Learning). Professional, concise,
 >    job-search-suitable content.
-> 3. My Projects (`/projects`): two project cards 鈥?"Lead Scoring with Machine
->    Learning" and "Ascend NorCal Sponsor Dashboard" 鈥?each with a short
+> 3. My Projects (`/projects`): two project cards — "Lead Scoring with Machine
+>    Learning" and "Ascend NorCal Sponsor Dashboard" — each with a short
 >    description and a link to its project detail page.
 > 4. Dynamic Project Routes: shared dynamic route at
 >    `src/app/projects/[slug]/page.js` supporting `/projects/lead-scoring` and
@@ -145,7 +145,7 @@ as required by the assignment (prompt quality is part of the grade).
 
 ## Development Decisions Log (Implementation Phase)
 
-### Decision 5 鈥?Single reusable project data source
+### Decision 5 — Single reusable project data source
 
 - **What:** Created `src/data/projects.js` exporting a `projects` array (each
   entry: `slug`, `title`, `summary`, `technologies`, `overview` paragraphs,
@@ -153,7 +153,7 @@ as required by the assignment (prompt quality is part of the grade).
 - **Why:** Both `/projects` and the dynamic route import the same data, so
   adding a project is a one-file change; the detail page renders generically.
 
-### Decision 6 鈥?Shared layout with responsive navigation
+### Decision 6 — Shared layout with responsive navigation
 
 - **What:** Root layout (`src/app/layout.js`) now renders a sticky `Navbar`
   component, a `<main id="main-content">` landmark, and a `Footer`. Site-wide
@@ -162,7 +162,7 @@ as required by the assignment (prompt quality is part of the grade).
 - **Why:** One place for navigation/footer keeps every route consistent; the
   title template (`%s | Your Name`) gives clean per-page `<title>`s.
 
-### Decision 7 鈥?Client-side Navbar with active-link highlighting
+### Decision 7 — Client-side Navbar with active-link highlighting
 
 - **What:** `src/components/Navbar.js` is a client component (`usePathname`)
   that highlights the active link and toggles a hamburger menu on mobile with
@@ -171,7 +171,7 @@ as required by the assignment (prompt quality is part of the grade).
   site remains server-rendered. Accessible attributes keep it keyboard/screen-
   reader friendly.
 
-### Decision 8 鈥?Next.js 16 dynamic routing pattern
+### Decision 8 — Next.js 16 dynamic routing pattern
 
 - **What:** `src/app/projects/[slug]/page.js` is an `async` server component
   that `await`s the `params` Promise, resolves the project via
@@ -183,7 +183,7 @@ as required by the assignment (prompt quality is part of the grade).
   while unknown slugs render the 404 UI. This was confirmed against the
   version's bundled documentation before coding.
 
-### Decision 9 鈥?404 handling
+### Decision 9 — 404 handling
 
 - **What:** Added `src/app/not-found.js` with a custom 404 UI (Return Home /
   View Projects links). Invalid project slugs reach it via `notFound()`, as do
@@ -191,7 +191,7 @@ as required by the assignment (prompt quality is part of the grade).
 - **Why:** Next.js renders the nearest `not-found.js` when `notFound()` is
   thrown; a root-level file covers both dynamic-route misses and unknown URLs.
 
-### Decision 10 鈥?Accessible contact form UI (no backend)
+### Decision 10 — Accessible contact form UI (no backend)
 
 - **What:** `/contact-me-server-form` renders semantic `<form>` markup with
   `htmlFor`/`id`-linked labels, `autoComplete` hints, `required` validation,
@@ -200,7 +200,7 @@ as required by the assignment (prompt quality is part of the grade).
 - **Why:** The form UI is reviewable in the browser now; a Next.js Server
   Action can be attached later without redesigning the markup.
 
-### Decision 11 鈥?Build-time fix: no `new Date()` in prerendered footer
+### Decision 11 — Build-time fix: no `new Date()` in prerendered footer
 
 - **What:** The first production build failed because `new Date().getFullYear()`
   in the footer is an unstable value under Cache Components (Next.js 16 blocks
@@ -209,13 +209,13 @@ as required by the assignment (prompt quality is part of the grade).
   keeps the footer fully static and the build green. (Trade-off: update the
   year manually in January, or revisit with a client component.)
 
-### Decision 12 鈥?Content conservatism
+### Decision 12 — Content conservatism
 
 - **What:** All copy (hero, about, project pages) is limited to facts supplied
   in the prompt: 11 years enterprise B2B business development and key account
   management, MS in Business Analytics at Santa Clara University, the named
   skill list, and the two project names. Project descriptions describe purpose
-  and process only 鈥?no metrics, employers, or achievements were invented.
+  and process only — no metrics, employers, or achievements were invented.
 - **Why:** Per the assignment guardrail; also keeps the site truthful for
   recruiters. Project detail copy in `src/data/projects.js` should be
   reviewed and personalized by the site owner.
@@ -223,15 +223,15 @@ as required by the assignment (prompt quality is part of the grade).
 ### Verification results (implementation phase)
 
 - Routes: `/`, `/about-me`, `/projects`, `/projects/lead-scoring`,
-  `/projects/ascend-dashboard`, `/contact-me-server-form` 鈫?all **200**.
-- `/projects/nonexistent-slug` and unmatched URLs 鈫?**404** with the custom
+  `/projects/ascend-dashboard`, `/contact-me-server-form` → all **200**.
+- `/projects/nonexistent-slug` and unmatched URLs → **404** with the custom
   not-found UI.
-- `npm run lint` 鈫?passes with no errors or warnings.
-- `npm run build` 鈫?succeeds; both project pages prerender statically.
+- `npm run lint` → passes with no errors or warnings.
+- `npm run build` → succeeds; both project pages prerender statically.
 
 ---
 
-## Prompt 3 鈥?Server-Side Contact Form with JSON Storage (November 8, 2026)
+## Prompt 3 — Server-Side Contact Form with JSON Storage (November 8, 2026)
 
 > Now implement the server-side contact form functionality for Assignment 2 in
 > the existing `portfolio-website` project. The assignment explicitly requires
@@ -295,7 +295,7 @@ as required by the assignment (prompt quality is part of the grade).
 
 ## Development Decisions Log (Contact Form Phase)
 
-### Decision 13 鈥?Server Action in a dedicated `"use server"` file
+### Decision 13 — Server Action in a dedicated `"use server"` file
 
 - **What:** Created `src/app/contact-me-server-form/actions.js` containing
   `submitContact(previousState, formData)`, colocated with the contact route.
@@ -303,10 +303,10 @@ as required by the assignment (prompt quality is part of the grade).
   component; all Node.js filesystem code lives only in the action file.
 - **Why:** The `"use server"` directive guarantees this module never ships in
   client JavaScript. Colocating it with the route keeps the beginner-friendly
-  story simple: page 鈫?form component 鈫?action 鈫?JSON file. No dependencies
+  story simple: page → form component → action → JSON file. No dependencies
   were added (Node's `fs`, `path`, and `crypto.randomUUID` cover everything).
 
-### Decision 14 鈥?`useActionState` for success and error UI
+### Decision 14 — `useActionState` for success and error UI
 
 - **What:** `src/components/ContactForm.js` is a Client Component using
   React 19's `useActionState(submitContact, initialState)`. The action returns
@@ -321,11 +321,11 @@ as required by the assignment (prompt quality is part of the grade).
   everything. No `maxLength` attributes are set so the server-side length
   limit is demonstrable in the browser.
 
-### Decision 15 鈥?Server-side validation rules
+### Decision 15 — Server-side validation rules
 
 - **What:** Values are read from `FormData` and converted with `String(...)`;
   all three fields are trimmed. Required checks run first, then length limits
-  (name 鈮?100, email 鈮?254, message 鈮?2000 characters), then email format via
+  (name ≤ 100, email ≤ 254, message ≤ 2000 characters), then email format via
   `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` (intentionally simple: "something@something
   with a dot", easy to explain, rejects the common malformed cases).
 - **Why:** Trimming prevents whitespace-only submissions sneaking past the
@@ -333,7 +333,7 @@ as required by the assignment (prompt quality is part of the grade).
   monster; the browser's native email check plus this covers the coursework
   needs without a validation library.
 
-### Decision 16 鈥?Append-only JSON persistence with corrupt-file protection
+### Decision 16 — Append-only JSON persistence with corrupt-file protection
 
 - **What:** `saveSubmission` creates `data/` with `fs.mkdir(..., { recursive:
   true })` if missing, reads `contact-submissions.json` (empty array if the
@@ -341,13 +341,13 @@ as required by the assignment (prompt quality is part of the grade).
   and writes pretty-printed JSON back. If the file exists but cannot be read,
   is corrupt, or is not an array, the action returns a storage-failure message
   and never overwrites the file.
-- **Why:** Read 鈫?modify 鈫?write preserves all previous submissions
+- **Why:** Read → modify → write preserves all previous submissions
   (requirement 6). Failing loudly instead of overwriting protects against
   silently destroying a growing submission history (requirement 12). The ID
   comes from `crypto.randomUUID()`; the timestamp is `new Date().toISOString()`
   captured at submission time on the server.
 
-### Decision 17 鈥?Privacy: submissions stay local and out of git
+### Decision 17 — Privacy: submissions stay local and out of git
 
 - **What:** The data file lives at the project root (not in `public/`, so it is
   never served as a static asset) and `/data` was added to `.gitignore`.
@@ -363,13 +363,14 @@ as required by the assignment (prompt quality is part of the grade).
    `/contact-me-server-form` and clicks "Send Message".
 2. **Client Component:** `ContactForm` is a `"use client"` component. Its
    `<form action={formAction}>` is wired through React's `useActionState`
-   hook, so submitting posts the `FormData` to the server in the background 鈥?   no page reload, no custom API route, no `fetch` code.
+   hook, so submitting posts the `FormData` to the server in the background —
+   no page reload, no custom API route, no `fetch` code.
 3. **Server Action:** Next.js routes the POST to the `submitContact` function
    in `src/app/contact-me-server-form/actions.js` (the file's top-level
    `"use server"` directive marks every export as a server-only endpoint).
 4. **Validation (server):** The action trims the values, checks required,
    length limits, and email format, and returns
-   `{ status: "error", message, errors }` if anything fails 鈥?no file is
+   `{ status: "error", message, errors }` if anything fails — no file is
    touched.
 5. **Persistence (server only):** On valid input, the action uses Node.js
    `fs/promises` to create the `data/` directory if needed, read the existing
@@ -400,16 +401,16 @@ as the dev server:
 
 | # | Scenario | Result |
 |---|---|---|
-| T1 | Valid submission with extra whitespace | PASS 鈥?success; 1 record saved; values trimmed; `id` + `submittedAt` present; record has exactly the 5 required fields |
-| T2 | All required fields empty | PASS 鈥?error returned with all three field messages; file unchanged |
-| T3 | Invalid email format | PASS 鈥?email-only error; file unchanged |
-| T4 | Two consecutive valid submissions | PASS 鈥?file holds 3 records total; both new records plus the original preserved; all IDs unique |
-| T5 | Message over 2000 characters | PASS 鈥?length error returned; file unchanged |
-| T6 | Corrupt JSON file | PASS 鈥?storage error returned; corrupt file left untouched (not overwritten or deleted) |
-| T7 | Valid JSON but not an array | PASS 鈥?storage error returned; file left untouched |
-| 鈥?| `/contact-me-server-form` renders with form | PASS 鈥?HTTP 200 with form markup |
-| 鈥?| `npm run lint` | PASS 鈥?no errors or warnings |
-| 鈥?| `npm run build` | PASS 鈥?all routes compile; contact page prerenders statically |
+| T1 | Valid submission with extra whitespace | PASS — success; 1 record saved; values trimmed; `id` + `submittedAt` present; record has exactly the 5 required fields |
+| T2 | All required fields empty | PASS — error returned with all three field messages; file unchanged |
+| T3 | Invalid email format | PASS — email-only error; file unchanged |
+| T4 | Two consecutive valid submissions | PASS — file holds 3 records total; both new records plus the original preserved; all IDs unique |
+| T5 | Message over 2000 characters | PASS — length error returned; file unchanged |
+| T6 | Corrupt JSON file | PASS — storage error returned; corrupt file left untouched (not overwritten or deleted) |
+| T7 | Valid JSON but not an array | PASS — storage error returned; file left untouched |
+| — | `/contact-me-server-form` renders with form | PASS — HTTP 200 with form markup |
+| — | `npm run lint` | PASS — no errors or warnings |
+| — | `npm run build` | PASS — all routes compile; contact page prerenders statically |
 
 Test records were cleaned up afterwards; `data/` is regenerated automatically
 on the first real submission (requirement 7).
@@ -436,7 +437,7 @@ Reviewed for security, validation, and data persistence:
   - Read-modify-write is not atomic; two simultaneous submissions could race
     (last write wins). A production system would use a database with
     transactions or file locking.
-  - No rate limiting, spam protection, or email verification 鈥?the endpoint
+  - No rate limiting, spam protection, or email verification — the endpoint
     could be spammed in a real deployment.
   - The email regex is intentionally simple, not fully RFC-compliant.
   - As documented above, the local JSON file is not durable storage on
@@ -452,15 +453,15 @@ Reviewed for security, validation, and data persistence:
 - ~~Add About, Projects, and Contact routes with responsive navigation.~~ Done.
 - ~~Server-side contact form submission to local JSON storage.~~ Done.
 - ~~Replace the "Your Name" placeholder (navbar brand, footer, metadata) with
-  the site owner's real name.~~ Done 鈥?"Lena Wu".
+  the site owner's real name.~~ Done — "Lena Wu".
 - Review and personalize the project copy in `src/data/projects.js` (describing
   actual tools and process used).
 - Consider adding a resume/CV download and LinkedIn/GitHub links.
-- Deploy (push to GitHub and hosting) once reviewed 鈥?deferred by instruction.
+- Deploy (push to GitHub and hosting) once reviewed — deferred by instruction.
 
 ---
 
-## Prompt 4 鈥?Final Personalization & Quality Review (November 8, 2026)
+## Prompt 4 — Final Personalization & Quality Review (November 8, 2026)
 
 > The contact form has now been manually tested successfully. I submitted a
 > test message through the browser and verified that the submission was saved
@@ -505,7 +506,7 @@ Reviewed for security, validation, and data persistence:
   professional persona, and explicit "do not invent" guardrails made the
   content audit objective.
 - **Protected state:** Explicitly said to preserve the local test submission
-  and keep the data file out of Git 鈥?avoiding a common cleanup mistake.
+  and keep the data file out of Git — avoiding a common cleanup mistake.
 - **Clear finishing instructions:** Lint + build + documentation + summary,
   with release still deferred.
 
@@ -515,9 +516,9 @@ Reviewed for security, validation, and data persistence:
 
 ### Personalization changes
 
-- `src/components/Navbar.js` 鈥?brand link now reads "Lena Wu".
-- `src/components/Footer.js` 鈥?copyright now reads "漏 2026 Lena Wu".
-- `src/app/layout.js` 鈥?metadata default title is now
+- `src/components/Navbar.js` — brand link now reads "Lena Wu".
+- `src/components/Footer.js` — copyright now reads "© 2026 Lena Wu".
+- `src/app/layout.js` — metadata default title is now
   "Lena Wu | Business Development & Analytics Portfolio" and the title
   template is "%s | Lena Wu" (so subpages render e.g. "About Me | Lena Wu").
 - Verified in served HTML: navbar, footer, and both `<title>` examples render
@@ -525,29 +526,29 @@ Reviewed for security, validation, and data persistence:
 
 ### Content accuracy audit (all six routes)
 
-- `/` 鈥?headline exact; intro states 11 years enterprise B2B, strategic
+- `/` — headline exact; intro states 11 years enterprise B2B, strategic
   partnerships, key account management, MS BA at Santa Clara University; the
   three CTA buttons link to the correct routes; skills strip matches the
   approved skill list exactly.
-- `/about-me` 鈥?11 years enterprise B2B business development and key account
+- `/about-me` — 11 years enterprise B2B business development and key account
   management; MS in Business Analytics at Santa Clara University; skill groups
   limited to the stated skills (Business Development, Strategic Partnerships,
   Key Account Management, Python, SQL, Power BI, Tableau, Machine Learning);
   career focus ties data to business decisions. No employers, job titles,
   metrics, dates, or certifications were invented.
-- `/projects` + both detail routes 鈥?descriptions are process-focused only
-  (problem 鈫?approach 鈫?output); no outcomes, metrics, or role claims. The
+- `/projects` + both detail routes — descriptions are process-focused only
+  (problem → approach → output); no outcomes, metrics, or role claims. The
   `technologies` tags stay within the stated skill set ("Data Visualization"
   and "Dashboard Design" are used for the Ascend dashboard rather than
   guessing a specific BI tool).
-- `/contact-me-server-form` 鈥?form behavior unchanged from the tested
+- `/contact-me-server-form` — form behavior unchanged from the tested
   implementation.
 
 ### Server Action & form code review
 
-- Validation: trim 鈫?required 鈫?length caps (100/254/2000) 鈫?email pattern;
+- Validation: trim → required → length caps (100/254/2000) → email pattern;
   field-level errors returned to the UI; no file writes on invalid input.
-- Persistence: `mkdir` recursive before write; read 鈫?append 鈫?write preserves
+- Persistence: `mkdir` recursive before write; read → append → write preserves
   all earlier records; ENOENT treated as empty array; corrupt or non-array
   JSON raises a storage error and leaves the file untouched (no data loss).
 - Server-only: filesystem code confined to the `"use server"` module (Node
@@ -556,7 +557,7 @@ Reviewed for security, validation, and data persistence:
 
 ### Git & data checks
 
-- `.gitignore` contains `/data` (line 40) 鈥?`data/contact-submissions.json`
+- `.gitignore` contains `/data` (line 40) — `data/contact-submissions.json`
   will not be committed.
 - Local test submission preserved: file still holds exactly 1 record with
   `id` and `submittedAt`, verified before and after the production build.
@@ -575,8 +576,8 @@ Reviewed for security, validation, and data persistence:
 
 ### Tooling results (final)
 
-- `npm run lint` 鈥?passes, no errors or warnings.
-- `npm run build` 鈥?succeeds; all routes compile; both project detail pages
+- `npm run lint` — passes, no errors or warnings.
+- `npm run build` — succeeds; all routes compile; both project detail pages
   prerender statically.
 - No errors needed fixing in this phase; the only change was personalization.
 
@@ -584,7 +585,7 @@ Reviewed for security, validation, and data persistence:
 
 - Project detail copy in `src/data/projects.js` should get a final read by
   Lena to confirm the summaries match what she actually did (especially the
-  Ascend dashboard's tooling 鈥?deliberately left tool-agnostic).
+  Ascend dashboard's tooling — deliberately left tool-agnostic).
 - Footer year is hardcoded to 2026 (Next.js 16 Cache Components blocks
   `new Date()` in prerendered components); update manually or move to a client
   component later.
@@ -594,7 +595,7 @@ Reviewed for security, validation, and data persistence:
 
 ---
 
-## Prompt 5 鈥?Prepare and Publish to GitHub (November 8, 2026)
+## Prompt 5 — Prepare and Publish to GitHub (November 8, 2026)
 
 > The final code review is complete. Please prepare and publish my Next.js
 > portfolio assignment to GitHub.
@@ -628,18 +629,19 @@ Reviewed for security, validation, and data persistence:
 ### Why this prompt was effective
 
 - **Release checklist:** Technology fix, identity verification, ignore-rule
-  audit, staged-file review, repo creation, commit, push, and verification 鈥?  an ordered, auditable publish pipeline.
+  audit, staged-file review, repo creation, commit, push, and verification —
+  an ordered, auditable publish pipeline.
 - **Privacy-first:** Explicitly barred private submissions and generated files
   from the commit and asked for the exclusion to be confirmed.
 - **Honest verification clause:** Required the exact URL and commit hash and
   forbade unverified success claims; also told the assistant to stop and ask
-  when account actions were needed (which happened 鈥?the repo was created via
+  when account actions were needed (which happened — the repo was created via
   github.com because the GitHub CLI was not installed).
 - **Scope guards:** Existing repositories and local test data protected.
 
 ### Publication record
 
-- `src/data/projects.js` 鈥?Ascend dashboard `technologies` updated to
+- `src/data/projects.js` — Ascend dashboard `technologies` updated to
   ["Power BI", "DAX", "Data Visualization"]; no metrics or achievements added.
 - Name verified in all four places (navbar brand, footer copyright, metadata
   default title, title template).
@@ -662,7 +664,7 @@ Reviewed for security, validation, and data persistence:
 
 ---
 
-## Prompt 6 鈥?Part 2, Step 1: API-Based Contact Form (November 8, 2026)
+## Prompt 6 — Part 2, Step 1: API-Based Contact Form (November 8, 2026)
 
 > I am starting Assignment 2, Part 2. Please extend my existing Next.js
 > portfolio project located at: C:\Users\yiwu9\Viber\ISBA2438\portfolio-website
@@ -717,13 +719,13 @@ Reviewed for security, validation, and data persistence:
 ### Why this prompt was effective
 
 - **Incremental refactor guardrails:** Required inspection first, forbade
-  overwriting Part 1, and asked for shared logic extraction 鈥?the prompt
+  overwriting Part 1, and asked for shared logic extraction — the prompt
   shaped a clean refactor instead of copy-paste duplication.
 - **Precise validation spec:** The email rules were given as testable
   conditions (exactly one @, nonempty local part, dotted domain with nonempty
   labels, no whitespace), which translated directly into code and tests.
 - **Exact compatibility constraint:** The same JSON file must be shared by
-  both forms, with existing records preserved 鈥?forcing the storage layer into
+  both forms, with existing records preserved — forcing the storage layer into
   a reusable module.
 - **Verification with evidence:** Named test commands, actual outcomes, and a
   code critique as deliverables.
@@ -733,7 +735,7 @@ Reviewed for security, validation, and data persistence:
 
 ## Development Decisions Log (Part 2, Step 1)
 
-### Decision 18 鈥?Shared contact module extracted to `src/lib/contact.js`
+### Decision 18 — Shared contact module extracted to `src/lib/contact.js`
 
 - **What:** Moved the JSON path constants, `readContactSubmissions`,
   `saveContactSubmission`, and a new `validateContactFields`/`isValidEmail`
@@ -745,7 +747,7 @@ Reviewed for security, validation, and data persistence:
   no `"use server"`), because it must be importable by both the action file
   and the route handlers.
 
-### Decision 19 鈥?Stricter shared email validator
+### Decision 19 — Stricter shared email validator
 
 - **What:** Replaced the previous simple regex with a rule-based validator
   implementing the assignment's conditions: no whitespace anywhere, exactly
@@ -756,7 +758,7 @@ Reviewed for security, validation, and data persistence:
   dot is now rejected there too). Error messages are unchanged, so Part 1
   behavior stays consistent.
 
-### Decision 20 鈥?Route handlers with one shared implementation
+### Decision 20 — Route handlers with one shared implementation
 
 - **What:** `src/app/api/contact/route.js` exports a `POST` handler that
   parses the JSON body, validates via the shared module, saves via the shared
@@ -764,12 +766,12 @@ Reviewed for security, validation, and data persistence:
   field-level errors for validation failures, `400` for a malformed JSON
   body, and `500` for storage failures. `src/app/api/contacts/route.js` is a
   one-line alias re-exporting the same `POST`.
-- **Why:** Requirements 3鈥?. App Router route handlers are the documented
+- **Why:** Requirements 3–5. App Router route handlers are the documented
   way to build HTTP endpoints without Pages Router `api/` folders. The alias
   re-export gives both assignment paths identical behavior with zero duplicated
   logic.
 
-### Decision 21 鈥?Client form driven by `fetch` and `useState`
+### Decision 21 — Client form driven by `fetch` and `useState`
 
 - **What:** `src/components/ApiContactForm.js` ("use client") submits JSON
   with `fetch("/api/contact", { method: "POST", ... })`, manages
@@ -782,19 +784,19 @@ Reviewed for security, validation, and data persistence:
   handle its own states; explicit `fetch` + `useState` makes the browser-to-
   API flow visible and easy to narrate in the video.
 
-### Decision 22 鈥?Verification approach for the refactored Server Action
+### Decision 22 — Verification approach for the refactored Server Action
 
 - **What:** The Part 1 direct-invocation test suite was re-run with a small
   Node module-resolution hook mapping the `@/lib/contact` alias (the action
   file now imports through the alias, which plain Node cannot resolve).
   Separately, an attempt to replay the Server Action over raw HTTP as a
   no-JS form submission returned Next.js's protocol-level "Invalid Server
-  Action request" (400) and was abandoned as a test-harness artifact 鈥?the
+  Action request" (400) and was abandoned as a test-harness artifact — the
   actual browser flow was already manually verified by Lena in Part 1 and is
   unchanged.
 - **Why:** The re-run suite exercises the real exported `submitContact`
-  function against the real JSON file, which 鈥?combined with lint and a
-  production build that validates the alias wiring 鈥?is stronger evidence
+  function against the real JSON file, which — combined with lint and a
+  production build that validates the alias wiring — is stronger evidence
   than a hand-crafted HTTP replay.
 
 ---
@@ -828,11 +830,11 @@ non-array-file safety. The refactored action behaves identically to Part 1.
 
 ### Page and tooling checks
 
-- `/contact-me` 鈫?200 with the new fetch-based form; `/contact-me-server-form`
-  鈫?200 with the original Server Action form still wired.
-- `npm run lint` 鈥?passes, no errors or warnings.
-- `npm run build` 鈥?passes; `/api/contact` and `/api/contacts` listed as
-  dynamic (茠) routes; all pages still prerender statically.
+- `/contact-me` → 200 with the new fetch-based form; `/contact-me-server-form`
+  → 200 with the original Server Action form still wired.
+- `npm run lint` — passes, no errors or warnings.
+- `npm run build` — passes; `/api/contact` and `/api/contacts` listed as
+  dynamic (ƒ) routes; all pages still prerender statically.
 - Test records created during testing were removed afterwards; the JSON file
   was restored and verified **byte-identical** (SHA-256) to the pre-test
   snapshot containing only the original Part 1 record. `/data` remains in
@@ -845,16 +847,16 @@ non-array-file safety. The refactored action behaves identically to Part 1.
   semantics (201/400/405/500); accessible feedback states; no new
   dependencies; the alias route is a one-line re-export.
 - **Weaknesses / acceptable simplifications:**
-  - `validateContactFields` takes three positional string arguments 鈥?fine for
+  - `validateContactFields` takes three positional string arguments — fine for
     three fields, but an object parameter would scale better if fields grow.
   - The API accepts any JSON shape and coerces non-string values with
     `String(...)`, so a numeric email like `123` becomes `"123"` and fails
-    validation with a message (rather than a type error) 鈥?acceptable, but a
+    validation with a message (rather than a type error) — acceptable, but a
     schema library would type-check more rigorously.
   - Read-modify-write on the JSON file is still not atomic under concurrent
     submissions (unchanged from Part 1).
   - The email validator checks structure, not deliverability (e.g.
-    `a@b.co` passes; `a@b.c` also passes structurally 鈥?single-label TLDs are
+    `a@b.co` passes; `a@b.c` also passes structurally — single-label TLDs are
     structurally valid per the assignment rules).
 
 ---
@@ -863,7 +865,7 @@ non-array-file safety. The refactored action behaves identically to Part 1.
 
 **Part 1 form (Server Action):** You type into the form on
 `/contact-me-server-form` and click Send. React sends the form straight to the
-`submitContact` function on the server (a Server Action 鈥?no URL to remember).
+`submitContact` function on the server (a Server Action — no URL to remember).
 That function trims your text, checks it, appends your message (with a random
 UUID and timestamp) to `data/contact-submissions.json`, and sends back a small
 result object. The page uses it to show a green thank-you banner or red error
@@ -872,7 +874,7 @@ messages next to the fields. No page reload.
 **Part 2 form (API):** The new page `/contact-me` looks the same but works
 differently underneath. Clicking Send makes the browser JavaScript (`fetch`)
 send an HTTP POST request with a JSON body to the URL `/api/contact`. That URL
-is a Next.js route handler 鈥?a normal API endpoint like any web service. The
+is a Next.js route handler — a normal API endpoint like any web service. The
 handler reads the JSON, runs the exact same validation and file-saving
 functions from `src/lib/contact.js`, and answers with a real HTTP status
 code: `201 Created` for success, `400 Bad Request` with per-field error
@@ -884,7 +886,7 @@ either form ends up in one list.
 
 ---
 
-## Prompt 7 鈥?Part 2, Step 2: Blog Feature (November 8, 2026)
+## Prompt 7 — Part 2, Step 2: Blog Feature (November 8, 2026)
 
 > I have completed the Contact API implementation for Assignment 2, Part 2.
 > Now I want to implement the Blog feature in my existing Next.js portfolio
@@ -896,29 +898,29 @@ either form ends up in one list.
 > **Goal:** Build a simple blog management and publishing system using
 > Next.js App Router, REST API routes, and local JSON storage.
 >
-> 1. Blog API 鈥?`/api/blogs` Route Handlers: POST accepts title and content,
+> 1. Blog API — `/api/blogs` Route Handlers: POST accepts title and content,
 >    validates both (reject blank after trimming), generates a unique ID,
 >    URL-friendly slug, and creation timestamp, ensures slugs stay unique even
 >    with duplicate titles, saves to `data/blog-posts.json` preserving
 >    existing posts, and returns appropriate HTTP status codes and JSON.
 >    GET returns all saved posts, handles the no-posts case, and returns a
 >    useful error if the data file cannot be read.
-> 2. Blog Management Page 鈥?`/admin/blogs` with Title + Content form,
+> 2. Blog Management Page — `/admin/blogs` with Title + Content form,
 >    Publish button, `fetch()` POST to `/api/blogs`, clear success /
 >    validation-error / request-error messages, and a list of existing posts
 >    linking to their public pages. Local coursework demo, not access-
 >    controlled (do not claim otherwise).
-> 3. Public Blogs Page 鈥?`/blogs` fetches via GET `/api/blogs`, shows title,
+> 3. Public Blogs Page — `/blogs` fetches via GET `/api/blogs`, shows title,
 >    date, short preview, links to detail pages, and a friendly empty state.
-> 4. Dynamic Blog Routes 鈥?`/blogs/[slug]` showing full title, content, and
+> 4. Dynamic Blog Routes — `/blogs/[slug]` showing full title, content, and
 >    creation date for the matching slug, a proper 404 for unknown slugs, and
 >    different articles for two different valid slugs.
-> 5. Integration and Code Quality 鈥?Blogs link in the navigation; preserve
+> 5. Integration and Code Quality — Blogs link in the navigation; preserve
 >    all existing pages and both contact forms; keep contact JSON separate
 >    from blog JSON; exclude `data/blog-posts.json` from Git; no unnecessary
 >    dependencies or duplicate logic; no PostgreSQL/Docker changes;
 >    beginner-friendly organization.
-> 6. Testing and Documentation 鈥?create two posts; verify both are saved and
+> 6. Testing and Documentation — create two posts; verify both are saved and
 >    returned by GET; verify both appear on `/blogs`; verify each slug shows
 >    the correct article; verify an unknown slug returns 404; test blank
 >    title/content; run ESLint and a production build; report actual results;
@@ -945,18 +947,18 @@ summary of results was treated as the intended completion.*
 
 ## Development Decisions Log (Part 2, Step 2)
 
-### Decision 23 鈥?Separate `src/lib/blogs.js` module
+### Decision 23 — Separate `src/lib/blogs.js` module
 
 - **What:** New shared module mirroring `src/lib/contact.js`: field validation
-  (title 鈮?150, content 鈮?20,000, blank-after-trim rejected), slug generation,
-  `readBlogPosts` (ENOENT 鈫?empty array; non-array file 鈫?error),
+  (title ≤ 150, content ≤ 20,000, blank-after-trim rejected), slug generation,
+  `readBlogPosts` (ENOENT → empty array; non-array file → error),
   `getBlogPostBySlug`, and `saveBlogPost` returning the created post.
 - **Why:** Same reuse pattern as the contact feature, but a separate file and
   a separate JSON file (`data/blog-posts.json`) so the two features never
   share state. A gitignored runtime file must not be read to derive static
   route data, so the blog module is runtime-only.
 
-### Decision 24 鈥?Slug generation with collision suffixes
+### Decision 24 — Slug generation with collision suffixes
 
 - **What:** `generateSlug` lowercases the title, replaces non-alphanumerics
   with `-`, collapses and trims dashes, falls back to `"post"` when nothing
@@ -965,7 +967,7 @@ summary of results was treated as the intended completion.*
   "My First Blog Post" twice yields `my-first-blog-post` then
   `my-first-blog-post-2`.
 
-### Decision 25 鈥?`/blogs` and `/admin/blogs` fetch client-side by design
+### Decision 25 — `/blogs` and `/admin/blogs` fetch client-side by design
 
 - **What:** Both pages are static shells with client components
   (`BlogList`, `BlogAdmin`) that `fetch("/api/blogs")` on mount and after a
@@ -974,11 +976,11 @@ summary of results was treated as the intended completion.*
 - **Why:** The assignment requires the pages to consume the HTTP API, and
   client-side fetch is the only way to do that without self-fetch hacks.
   Trade-off: post lists render after hydration, so the prerendered HTML shows
-  a loading placeholder 鈥?verified and documented below.
+  a loading placeholder — verified and documented below.
 
-### Decision 26 鈥?Blocking dynamic detail route under Cache Components
+### Decision 26 — Blocking dynamic detail route under Cache Components
 
-- **What:** First attempt used `generateStaticParams()` returning `[]` 鈥?the
+- **What:** First attempt used `generateStaticParams()` returning `[]` — the
   dev server rejected it: "When using Cache Components, all
   `generateStaticParams` functions must return at least one result." The
   bundled `generate-static-params` documentation recommends a placeholder
@@ -991,7 +993,7 @@ summary of results was treated as the intended completion.*
 - **Why:** Keep a true 404 status for unknown slugs (same behavior as
   `/projects/[slug]`) instead of a streamed not-found UI with status 200.
 
-### Decision 27 鈥?ESLint `react-hooks/set-state-in-effect` fix in BlogAdmin
+### Decision 27 — ESLint `react-hooks/set-state-in-effect` fix in BlogAdmin
 
 - **What:** The first draft called `loadPosts()` (which sets state) directly
   inside `useEffect`; the new React hooks rule flagged it. Restructured into
@@ -1021,13 +1023,13 @@ effect-setState lint error).
 | T6 | POST whitespace-only title | 400 + `errors.title` only; no record added |
 | T7 | POST empty content | 400 + `errors.content` only; no record added |
 | T8 | Malformed JSON body | 400 "Request body must be valid JSON." |
-| T9 | Corrupt `blog-posts.json` | GET 鈫?500 with message; POST 鈫?500; file left untouched (not overwritten) |
-| T10 | `/blogs/my-first-blog-post` vs `/blogs/data-analytics-journey` | 200 each; each shows its own title AND content (two slugs 鈫?two different articles) |
-| T10b | `/blogs/not-a-real-post` | 404 (blocking route 鈫?real 404 status) |
+| T9 | Corrupt `blog-posts.json` | GET → 500 with message; POST → 500; file left untouched (not overwritten) |
+| T10 | `/blogs/my-first-blog-post` vs `/blogs/data-analytics-journey` | 200 each; each shows its own title AND content (two slugs → two different articles) |
+| T10b | `/blogs/not-a-real-post` | 404 (blocking route → real 404 status) |
 | T11 | `/admin/blogs`, `/blogs`, navbar | All 200; Publish form + "Existing Posts" list render; `/blogs` link present in navbar |
-| 鈥?| Existing pages smoke test | `/`, `/about-me`, `/projects`, `/projects/lead-scoring`, `/projects/ascend-dashboard`, `/contact-me`, `/contact-me-server-form` all 200; `/projects/not-a-real-project` still 404 |
-| 鈥?| `npm run lint` | Passes, no errors or warnings (after Decision 27 fix) |
-| 鈥?| `npm run build` | Succeeds; `/api/blogs` dynamic (茠); `/blogs`, `/admin/blogs` static shells; `/blogs/[slug]` fully dynamic (茠) |
+| — | Existing pages smoke test | `/`, `/about-me`, `/projects`, `/projects/lead-scoring`, `/projects/ascend-dashboard`, `/contact-me`, `/contact-me-server-form` all 200; `/projects/not-a-real-project` still 404 |
+| — | `npm run lint` | Passes, no errors or warnings (after Decision 27 fix) |
+| — | `npm run build` | Succeeds; `/api/blogs` dynamic (ƒ); `/blogs`, `/admin/blogs` static shells; `/blogs/[slug]` fully dynamic (ƒ) |
 
 **Notes on what was verified and how:** the public `/blogs` page renders its
 post list in the browser after hydration (client-side fetch per Decision 25),
@@ -1041,15 +1043,15 @@ publish); the contact JSON was never touched (still exactly 1 record).
 
 ## Code Critique (Part 2, Step 2)
 
-- **Checked: validation parity** 鈥?blog API rejects blank-after-trim title
+- **Checked: validation parity** — blog API rejects blank-after-trim title
   and content exactly like the contact API (T6/T7), with identical response
   shape.
-- **Checked: slug uniqueness** 鈥?enforced against existing slugs at write
+- **Checked: slug uniqueness** — enforced against existing slugs at write
   time (T5); collision with the reserved build placeholder is impossible
   because slug generation maps all non-alphanumerics to dashes.
-- **Checked: data isolation** 鈥?`src/lib/blogs.js` and `src/lib/contact.js`
-  never share files; `data/blog-posts.json` 鈮?`data/contact-submissions.json`.
-- **Checked: regression safety** 鈥?all Part 1/earlier routes re-verified
+- **Checked: data isolation** — `src/lib/blogs.js` and `src/lib/contact.js`
+  never share files; `data/blog-posts.json` ≠ `data/contact-submissions.json`.
+- **Checked: regression safety** — all Part 1/earlier routes re-verified
   after the navbar change (smoke test row above).
 - **Weaknesses / acceptable simplifications:**
   - `/blogs` shows a brief "Loading posts..." placeholder before posts arrive
@@ -1067,7 +1069,7 @@ publish); the contact JSON was never touched (still exactly 1 record).
 
 ---
 
-## Prompt 8 鈥?Final Review Before Submission (November 8, 2026)
+## Prompt 8 — Final Review Before Submission (November 8, 2026)
 
 > I have completed the main features for Assignment 2, Part 2. Please perform
 > a comprehensive final code review, testing, and necessary fixes before
@@ -1100,7 +1102,7 @@ publish); the contact JSON was never touched (still exactly 1 record).
 > Do not commit or push to GitHub yet. Stop after the final review and report
 > the results.
 
-### Coding Agent proposals 鈥?accepted, changed, and how each was checked
+### Coding Agent proposals — accepted, changed, and how each was checked
 
 These are real examples from this development session, recorded for the
 assignment's evidence requirement:
@@ -1110,17 +1112,17 @@ assignment's evidence requirement:
      submission (reconstructing React's `$ACTION_REF_` multipart protocol with
      curl).
    - *Result/changed:* the replay was rejected by Next.js with `400 Invalid
-     Server Action request` 鈥?a protocol artifact, not an app bug. Accepted
+     Server Action request` — a protocol artifact, not an app bug. Accepted
      the change to direct function invocation of the real `submitContact`
      using a small Node module-resolution hook for the `@/lib/contact` alias.
    - *How checked:* the 19-check Server Action suite re-run against the real
-     JSON file 鈥?19/19 PASS 鈥?plus `npm run build` (validates the alias
+     JSON file — 19/19 PASS — plus `npm run build` (validates the alias
      wiring end to end).
 
 2. **Blog detail route under Cache Components (Part 2, Step 2).**
    - *Proposed:* `generateStaticParams()` returning an empty array (the
      classic "all runtime params" pattern).
-   - *Result/changed:* rejected at runtime and build time 鈥?Next.js 16 Cache
+   - *Result/changed:* rejected at runtime and build time — Next.js 16 Cache
      Components requires at least one param ("empty array causes a build
      error", confirmed in the bundled docs). Accepted the documented
      placeholder-param approach plus `export const instant = false` to make
@@ -1145,24 +1147,25 @@ assignment's evidence requirement:
 `node test-contact-api.mjs`, `node test-blogs-api.mjs` (all via `fetch`
 against the dev server), full-route `Invoke-WebRequest` smoke tests,
 `npm run lint`, `npm run build`, `git status --short`, `git check-ignore -v`,
-credential/secret scan, and a blog persistence check (create 鈫?repeated GET 鈫?detail page re-request).
+credential/secret scan, and a blog persistence check (create → repeated GET →
+detail page re-request).
 
 | Area | Test | Result |
 |---|---|---|
 | Routes | `/`, `/about-me`, `/projects`, `/projects/lead-scoring`, `/projects/ascend-dashboard`, `/contact-me`, `/contact-me-server-form` | PASS (all 200) |
-| Routes | unknown project slug 鈫?404 | PASS |
-| Contact API | valid submission 鈫?201, trimmed, id + timestamp | PASS |
-| Contact API | blank/whitespace name + message 鈫?400 field errors | PASS |
+| Routes | unknown project slug → 404 | PASS |
+| Contact API | valid submission → 201, trimmed, id + timestamp | PASS |
+| Contact API | blank/whitespace name + message → 400 field errors | PASS |
 | Contact API | invalid emails: no dot, whitespace, two @, empty label | PASS (all 400) |
 | Contact API | both forms share one JSON file | PASS (same `data/contact-submissions.json`) |
 | Contact API | existing records preserved | PASS (snapshot restored; exactly 1 record before and after all tests) |
 | Server Action form | 19-check direct-invocation suite | PASS (19/19) |
-| Blog API | create two posts 鈫?201, unique slugs | PASS |
+| Blog API | create two posts → 201, unique slugs | PASS |
 | Blog API | GET returns both posts | PASS |
-| Blog API | blank title / blank content 鈫?400 | PASS |
-| Blog API | corrupt file 鈫?500, file untouched | PASS |
-| Blog pages | two slugs 鈫?two different articles | PASS (server-rendered HTML checked) |
-| Blog pages | unknown slug 鈫?404 | PASS (real 404 status) |
+| Blog API | blank title / blank content → 400 | PASS |
+| Blog API | corrupt file → 500, file untouched | PASS |
+| Blog pages | two slugs → two different articles | PASS (server-rendered HTML checked) |
+| Blog pages | unknown slug → 404 | PASS (real 404 status) |
 | Blog pages | posts remain available after "refresh" | PASS (repeated GET + detail re-request return identical data) |
 | Blogs link | navbar contains Blogs link | PASS |
 | Code quality | no credentials/secrets in source | PASS (scan found none) |
@@ -1171,46 +1174,46 @@ credential/secret scan, and a blog persistence check (create 鈫?repeated GET �
 | Code quality | Part 1 functionality intact | PASS (all Part 1 routes + Server Action suite) |
 | Tooling | `npm run lint` | PASS |
 | Tooling | `npm run build` | PASS |
-| UI rendering | visual appearance of form feedback (success banner, field errors, network error) in a real browser | **NOT VERIFIED (by automation)** 鈥?the HTTP response contract for every state is tested (201/400/500 + messages), and the Server Action form was manually browser-tested by Lena in Part 1; the API form and blog admin form should get a quick manual click-through before recording |
-| UI rendering | posts appearing on `/blogs` after client-side fetch in a real browser | **NOT VERIFIED (by automation)** 鈥?`/blogs` intentionally fetches client-side; the data layer (GET returns both posts) and page loading are PASS; the page's own HTML shows a loading placeholder by design. A quick browser look before recording is recommended |
+| UI rendering | visual appearance of form feedback (success banner, field errors, network error) in a real browser | **NOT VERIFIED (by automation)** — the HTTP response contract for every state is tested (201/400/500 + messages), and the Server Action form was manually browser-tested by Lena in Part 1; the API form and blog admin form should get a quick manual click-through before recording |
+| UI rendering | posts appearing on `/blogs` after client-side fetch in a real browser | **NOT VERIFIED (by automation)** — `/blogs` intentionally fetches client-side; the data layer (GET returns both posts) and page loading are PASS; the page's own HTML shows a loading placeholder by design. A quick browser look before recording is recommended |
 
-**Fixes made in this step:** none required 鈥?all confirmed bugs had already
+**Fixes made in this step:** none required — all confirmed bugs had already
 been fixed in earlier steps (see the three accepted-change examples above);
 this step re-verified everything.
 
 ### Submission readiness
 
-- **Repository:** `main` pushed through commit `c5b8647` 鈥?(see Prompt 5
+- **Repository:** `main` pushed through commit `c5b8647` … (see Prompt 5
   record). The Part 2 blog + API changes are intentionally **uncommitted**
-  per this prompt's instruction 鈥?they are staged-ready but no commit was
+  per this prompt's instruction — they are staged-ready but no commit was
   made. `git status --short` shows exactly the expected modified files
   (`PROMPT_LOG.md`, `actions.js`, `Navbar.js`) and new files (`src/app/admin/`,
   `src/app/api/`, `src/app/blogs/`, `src/app/contact-me/`,
   `src/components/{ApiContactForm,BlogAdmin,BlogList}.js`, `src/lib/`).
 - **Private data:** `data/contact-submissions.json` (1 record, local only),
   `data/blog-posts.json` (deleted after testing; auto-created on first
-  publish) 鈥?both ignored by Git.
-- **Sample blog data for the demo:** none needed 鈥?the demonstration starts
+  publish) — both ignored by Git.
+- **Sample blog data for the demo:** none needed — the demonstration starts
   from the friendly empty state on `/blogs`, then publishes posts live via
   `/admin/blogs` (the exact flow verified by the test suite). No contact data
   is involved in the blog demo.
 - **Files changed in Part 2 (vs. the last pushed commit):** listed above in
-  `git status` output 鈥?plus this `PROMPT_LOG.md` update.
+  `git status` output — plus this `PROMPT_LOG.md` update.
 
 ### Items for Lena to complete before recording
 
-- Quick manual browser pass over: `/blogs` (empty state 鈫?publish via
-  `/admin/blogs` 鈫?list appears), both contact forms (success banner,
-  field errors, and 鈥?for the API form 鈥?a network-error demo with the dev
+- Quick manual browser pass over: `/blogs` (empty state → publish via
+  `/admin/blogs` → list appears), both contact forms (success banner,
+  field errors, and — for the API form — a network-error demo with the dev
   server stopped), and one blog detail page.
-- Replace the placeholder name if any remains (none known 鈥?"Lena Wu" is in
+- Replace the placeholder name if any remains (none known — "Lena Wu" is in
    navbar, footer, metadata).
 - Optional: rename the repo-local git identity email if
   `LenaWuBA@users.noreply.github.com` is not preferred.
 
 ---
 
-## Prompt 9 鈥?Pre-Commit Seed Data Preparation (November 16, 2026)
+## Prompt 9 — Pre-Commit Seed Data Preparation (November 16, 2026)
 
 > Before committing Assignment 2 Part 2, please prepare the project for a
 > clean submission.
@@ -1233,20 +1236,20 @@ this step re-verified everything.
 ### Why this prompt was effective
 
 - **Separation of concerns:** Distinguished committed seed logic from
-  gitignored runtime data 鈥?the correct pattern, stated up front.
+  gitignored runtime data — the correct pattern, stated up front.
 - **Reproducibility goal:** Framed the requirement around the instructor's
   clone experience rather than just local convenience.
 - **Data protection restated:** Contact records and gitignore coverage
   explicitly protected while sample data was being added.
 
-### Decision 28 鈥?Committed seed script, gitignored generated data
+### Decision 28 — Committed seed script, gitignored generated data
 
 - **What:** Added `scripts/seed-blog-posts.mjs` (committed) containing two
   sample posts written for this portfolio persona ("From Key Accounts to Key
   Insights" and "Learning Business Analytics at Santa Clara University").
   It reuses `saveBlogPost` from `src/lib/blogs.js` (same slug uniqueness and
   JSON-append logic as the live app), creates `data/blog-posts.json` only if
-  no posts exist (idempotent 鈥?re-running prints "seed skipped"), and is
+  no posts exist (idempotent — re-running prints "seed skipped"), and is
   exposed as `npm run seed` in `package.json`. The generated JSON stays
   gitignored (`/data`).
 - **Why:** Requirement 3. Committing runtime JSON would either leak private
@@ -1257,17 +1260,17 @@ this step re-verified everything.
 
 | Check | Result |
 |---|---|
-| `npm run seed` on empty/missing blog file | PASS 鈥?"Seeded: From Key Accounts to Key Insights -> /blogs/from-key-accounts-to-key-insights" and "Seeded: Learning Business Analytics at Santa Clara University -> /blogs/learning-business-analytics-at-santa-clara-university" |
-| GET `/api/blogs` after seeding | PASS 鈥?2 posts, both slugs correct |
-| `/blogs/from-key-accounts-to-key-insights` | PASS 鈥?200, correct title and content |
-| `/blogs/learning-business-analytics-at-santa-clara-university` | PASS 鈥?200, correct title, different article from post 1 |
-| `/blogs` data layer | PASS 鈥?GET returns both sample posts (page fetches client-side by design; see Prompt 8 NOT VERIFIED note) |
-| Seed idempotency | PASS 鈥?second `npm run seed` printed "Blog data already contains 2 post(s); seed skipped." |
-| New-post creation still works | PASS 鈥?POST `/api/blogs` returned 201 (slug `admin-ability-check`), then the file was restored to the 2-post seed state from a snapshot |
-| Contact data protection | PASS 鈥?`data/contact-submissions.json` remains gitignored and untouched by seeding; the file currently holds 3 records: the original Part 1 test plus two "Test User" submissions made by Lena during manual browser testing on Nov 16 (all preserved) |
+| `npm run seed` on empty/missing blog file | PASS — "Seeded: From Key Accounts to Key Insights -> /blogs/from-key-accounts-to-key-insights" and "Seeded: Learning Business Analytics at Santa Clara University -> /blogs/learning-business-analytics-at-santa-clara-university" |
+| GET `/api/blogs` after seeding | PASS — 2 posts, both slugs correct |
+| `/blogs/from-key-accounts-to-key-insights` | PASS — 200, correct title and content |
+| `/blogs/learning-business-analytics-at-santa-clara-university` | PASS — 200, correct title, different article from post 1 |
+| `/blogs` data layer | PASS — GET returns both sample posts (page fetches client-side by design; see Prompt 8 NOT VERIFIED note) |
+| Seed idempotency | PASS — second `npm run seed` printed "Blog data already contains 2 post(s); seed skipped." |
+| New-post creation still works | PASS — POST `/api/blogs` returned 201 (slug `admin-ability-check`), then the file was restored to the 2-post seed state from a snapshot |
+| Contact data protection | PASS — `data/contact-submissions.json` remains gitignored and untouched by seeding; the file currently holds 3 records: the original Part 1 test plus two "Test User" submissions made by Lena during manual browser testing on Nov 16 (all preserved) |
 | `npm run lint` | PASS |
 | `npm run build` | PASS |
-| `git status` | As expected: seed script + README/package.json/PROMPT_LOG changes and the Part 2 files, with no `data/` entries 鈥?nothing committed or pushed yet |
+| `git status` | As expected: seed script + README/package.json/PROMPT_LOG changes and the Part 2 files, with no `data/` entries — nothing committed or pushed yet |
 
 ### How the sample blog data reaches the instructor
 
@@ -1284,13 +1287,13 @@ The seed script is version-controlled source code; it generates the two
 sample posts (with real UUIDs, slugs, and timestamps) into the gitignored
 `data/blog-posts.json` on the instructor's machine. `/blogs` then lists both
 posts and each opens through its dynamic route. If the instructor skips
-seeding, the blog starts with its friendly empty state instead 鈥?and either
+seeding, the blog starts with its friendly empty state instead — and either
 way, `/admin/blogs` can create new posts. Contact submissions are never part
 of the repository, so no private data can leak through the clone.
 
 ---
 
-## Prompt 10 鈥?Point "Contact Me" Navigation at the New API Form (November 16, 2026)
+## Prompt 10 — Point "Contact Me" Navigation at the New API Form (November 16, 2026)
 
 > I noticed that the "Contact Me" tab in the main navigation still points to
 > `/contact-me-server-form` instead of the new `/contact-me` page.
@@ -1307,14 +1310,14 @@ of the repository, so no private data can leak through the clone.
 
 ### Changes
 
-- `src/components/Navbar.js` 鈥?the "Contact Me" link now points to
+- `src/components/Navbar.js` — the "Contact Me" link now points to
   `/contact-me`. Also refactored active-link detection: links can declare
   `exact: true` (Home, Contact Me) so they only highlight on an exact path
   match, while section links (About Me, Projects, Blogs) keep prefix matching
   for their nested pages. Without this, visiting the old
   `/contact-me-server-form` URL would have wrongly highlighted "Contact Me"
   (`startsWith("/contact-me")` matches it).
-- `src/app/page.js` 鈥?the landing page hero "Contact Me" button was also
+- `src/app/page.js` — the landing page hero "Contact Me" button was also
   updated to `/contact-me` so the site's primary entry points are consistent;
   the old form remains fully functional via its direct URL.
 - `README.md` already describes both routes, so no change was needed there.
@@ -1328,7 +1331,7 @@ browser tests. That stale restore overwrote the file and **lost the two
 UTC). Recovery was attempted (VS Code local history) and was not possible.
 The original record from Nov 9 ("test") survived; the file now holds exactly
 that 1 record. The two lost records were simple test submissions and can be
-recreated in seconds by resubmitting either contact form 鈥?which also makes
+recreated in seconds by resubmitting either contact form — which also makes
 good video material. The root cause was a test-harness process bug (restoring
 from a snapshot older than the data being protected), and the suite was fixed
 to be baseline-agnostic: it now snapshots whatever records exist at start,
@@ -1338,16 +1341,16 @@ asserts relative counts, and never assumes a fixed baseline.
 
 | Check | Result |
 |---|---|
-| Nav "Contact Me" href | PASS 鈥?`/` renders `href="/contact-me"`; no nav link to `/contact-me-server-form` remains |
-| Clicking Contact Me opens the API form | PASS 鈥?`/contact-me` returns 200 and renders the fetch-based form (`api-name` field ids) |
-| Active state on `/contact-me` | PASS 鈥?nav renders `aria-current="page"` + blue highlight on the Contact Me link |
-| Old form preserved | PASS 鈥?`/contact-me-server-form` returns 200 with the Server Action form (`$ACTION_REF_1`) still wired |
-| Old page no longer falsely highlights "Contact Me" | PASS 鈥?nav on `/contact-me-server-form` renders the link inactive (no `aria-current`) |
-| Blogs prefix highlighting unaffected | PASS 鈥?on `/blogs/[slug]` the Blogs link still shows `aria-current="page"` |
-| Both forms save to the same JSON file | PASS 鈥?contact API suite re-run baseline-agnostic: 18/18 PASS (valid 201 appends, blank/invalid email 400s, alias 201, malformed JSON 400, GET 405, all prior records preserved) |
+| Nav "Contact Me" href | PASS — `/` renders `href="/contact-me"`; no nav link to `/contact-me-server-form` remains |
+| Clicking Contact Me opens the API form | PASS — `/contact-me` returns 200 and renders the fetch-based form (`api-name` field ids) |
+| Active state on `/contact-me` | PASS — nav renders `aria-current="page"` + blue highlight on the Contact Me link |
+| Old form preserved | PASS — `/contact-me-server-form` returns 200 with the Server Action form (`$ACTION_REF_1`) still wired |
+| Old page no longer falsely highlights "Contact Me" | PASS — nav on `/contact-me-server-form` renders the link inactive (no `aria-current`) |
+| Blogs prefix highlighting unaffected | PASS — on `/blogs/[slug]` the Blogs link still shows `aria-current="page"` |
+| Both forms save to the same JSON file | PASS — contact API suite re-run baseline-agnostic: 18/18 PASS (valid 201 appends, blank/invalid email 400s, alias 201, malformed JSON 400, GET 405, all prior records preserved) |
 | Landing hero CTA now `/contact-me` | PASS |
 | `npm run lint` | PASS |
-| `npm run build` | PASS 鈥?compiled successfully |
+| `npm run build` | PASS — compiled successfully |
 | Git | Nothing committed or pushed (per instruction) |
 
 ## Database Upgrade Phase (December 2026)
