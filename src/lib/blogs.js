@@ -6,7 +6,7 @@ export {
   TITLE_MAX_LENGTH,
   CONTENT_MAX_LENGTH,
   validateBlogFields,
-} from "./blog-constants";
+} from "./blog-constants.js";
 
 const DATA_DIRECTORY = path.join(process.cwd(), "data");
 const BLOG_FILE = path.join(DATA_DIRECTORY, "blog-posts.json");
