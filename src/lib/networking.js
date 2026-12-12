@@ -43,6 +43,17 @@ function toApiInteraction(interaction) {
   };
 }
 
+function calculateLastContactDate(contact) {
+  let latest = toDateString(contact.contactDate) || null;
+  for (const interaction of contact.interactions ?? []) {
+    const date = toDateString(interaction.date);
+    if (date && (!latest || date > latest)) {
+      latest = date;
+    }
+  }
+  return latest;
+}
+
 function toApiContact(contact) {
   return {
     id: contact.id,
@@ -51,6 +62,7 @@ function toApiContact(contact) {
     email: contact.email ?? "",
     company: contact.organization?.name ?? "",
     contactDate: toDateString(contact.contactDate),
+    lastContactDate: calculateLastContactDate(contact),
     status: STATUS_TO_API[contact.status] ?? contact.status,
     notes: contact.notes ?? "",
     organizationId: contact.organizationId ?? "",

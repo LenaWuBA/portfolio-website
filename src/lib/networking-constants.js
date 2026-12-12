@@ -18,6 +18,10 @@ export const NETWORKING_STATUS_LABELS = {
   archived: "Archived",
 };
 
+export function currentUtcDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function isValidContactDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -64,6 +68,8 @@ export function validateNetworkingFields(
   } else if (!isValidContactDate(contactDate)) {
     errors.contactDate =
       "Please enter a valid date in YYYY-MM-DD format, for example 2026-11-20.";
+  } else if (contactDate > currentUtcDate()) {
+    errors.contactDate = "Please enter a date that is not in the future.";
   }
 
   if (!status) {

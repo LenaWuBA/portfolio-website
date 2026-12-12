@@ -16,6 +16,10 @@ export const INTERACTION_TYPE_LABELS = {
 
 export const INTERACTION_NOTES_MAX_LENGTH = 1000;
 
+export function currentUtcDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function isValidInteractionDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -41,6 +45,8 @@ export function validateInteractionFields(type, date, notes) {
   } else if (!isValidInteractionDate(date)) {
     errors.date =
       "Please enter a valid date in YYYY-MM-DD format, for example 2026-12-11.";
+  } else if (date > currentUtcDate()) {
+    errors.date = "Please enter a date that is not in the future.";
   }
 
   if (notes.length > INTERACTION_NOTES_MAX_LENGTH) {
