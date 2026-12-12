@@ -1352,3 +1352,289 @@ asserts relative counts, and never assumes a fixed baseline.
 | `npm run lint` | PASS |
 | `npm run build` | PASS — compiled successfully |
 | Git | Nothing committed or pushed (per instruction) |
+
+## Database Upgrade Phase (December 2026)
+
+> Continuation of the development log for the database upgrade (connecting the
+> portfolio to PostgreSQL via Prisma and Docker Compose) and the improvements
+> that followed. Entries for Prompts 11-16 are **summaries reconstructed from
+> the working record** (the original prompt wording was not retained);
+> entries from Prompt 17 onward are **quoted verbatim** from the session.
+> Nothing here is invented: where a prompt's exact wording is unknown, the
+> entry says so and records only what was actually requested and done.
+
+## Prompt 11 - Plan the SQL Database Upgrade (December 10, 2026) [SUMMARY]
+
+The project needed a real SQL database connected to the existing portfolio,
+with a plan before any changes (a first-time database integration). The
+agreed plan: Docker Compose hosting PostgreSQL 17, Prisma 6 as the ORM, a
+one-way migration of the existing JSON networking data, phased execution
+(Phases 0-5) with explicit user approval between phases.
+
+### Development Decisions Log (Database Planning)
+- **Decision 18 - Docker Compose two-service stack:** postgres:17-alpine +
+  the Next.js app, health checks on both services, ports bound to
+  127.0.0.1 only, depends_on: service_healthy sequencing.
+- **Decision 19 - Parameterized configuration:** APP_PORT, DB_PORT,
+  PGDATA_VOLUME_NAME, APPDATA_VOLUME_NAME (and later
+  APP_IMAGE_NAME) overridable via .env; .env.example committed as the
+  template, real .env gitignored.
+
+## Prompt 12 - Execute Phases 0-5 With Approval Between Phases (December 10, 2026) [SUMMARY]
+
+The user approved the plan and directed phase-by-phase execution. Phases
+delivered (each verified before moving on):
+- **Phase 0-1 (commit 5571104):** Docker Desktop install verification,
+  docker-compose.yml, .env handling, postgres container health-checked.
+- **Phase 2 (commit ee6b23b):** Prisma 6 installed; schema.prisma with
+  Organization / Contact / Interaction; initial migration
+  20261211073153_init; fresh-database replay verified.
+- **Phase 3 (commit 08fec25):** data layer moved from JSON to Prisma
+  (src/lib/networking.js + src/lib/prisma.js singleton);
+  import:networking (one-way legacy import preserving original ids and
+  timestamps); idempotent seed:networking with fixed UUIDs.
+- **Phase 4 (commit 7cbbbc7):** the tracker upgraded into a relational CRM:
+  organizations (unique names, 409 duplicates, SetNull delete) and
+  interactions (Cascade delete) with full CRUD APIs, FK existence checks,
+  and validation; 39-assertion API regression suite.
+- **Phase 5:** Dockerfile (multi-stage, non-root, prisma migrate deploy at
+  startup), .dockerignore, persistence verification, README rewrite,
+  fresh-environment testing.
+
+### Development Decisions Log (Schema and Compatibility)
+- **Decision 20 - Deletion semantics:** organization deletion unlinks
+  contacts (ON DELETE SET NULL, people outlive companies); contact
+  deletion cascades its interactions (ON DELETE CASCADE).
+- **Decision 21 - Backward compatibility:** the legacy company string
+  still works (find-or-creates the organization); responses keep the flat
+  company field alongside the organization object.
+- **Decision 22 - Validation pipeline:** JSON body check -> normalize ->
+  field validation -> read-only FK existence checks -> single-row write;
+  rejections return 400 with a per-field errors map and write nothing.
+
+## Prompt 13 - Improve the Tracker UI (December 11, 2026) [SUMMARY]
+
+The single-page tracker was reorganized into three tabs (Contacts,
+Organizations, Interactions) with a standalone interaction form (contact
+selector + per-contact filter), read-only interaction history on cards, and
+a "Log Interaction" button that preselects the contact. Constraints from the
+user: no schema, migration, or date-logic changes yet; UI only.
+
+## Prompt 14 - "What did we do so far?" (December 11, 2026) [original, quoted]
+
+> "What did we do so far?"
+
+## Prompt 15 - Future-Date Validation (December 11, 2026) [original, quoted]
+
+> "Implement future-date validation for Contact and Interaction dates.
+> Both forms should allow today and past dates only. Set the date input's
+> max value accordingly. Enforce the same validation on the server for both
+> create and update operations. Return HTTP 400 with a clear field-level
+> error for future dates. Ensure consistent date handling between the
+> browser and Docker server, including timezone differences. Preserve all
+> existing records without modifying their dates. Test past dates, today's
+> date, future dates, and invalid calendar dates. Verify rejected requests
+> do not create or modify database records. Run lint and build and report
+> the results. Do not change the schema, migrations, Last Contact Date
+> calculation, or README yet. Do not commit or push."
+
+Implemented with a UTC-day cutoff (identical browser/server rule regardless
+of timezone); client max attributes + server validators; 19-check suite
+verified on a PST host and the UTC container.
+
+## Prompt 16 - Derived Last Contact Date (December 11, 2026) [original, quoted]
+
+> "Implement derived Last Contact Date. Return a separate lastContactDate
+> field in the contact API response, calculated as the latest date among
+> the stored contactDate and all logged interaction dates. Keep
+> contactDate unchanged as the manually entered date. Return null if
+> neither date exists. Display lastContactDate on contact cards and refresh
+> it after interaction creation, editing, or deletion. Clearly distinguish
+> the manual date input from the calculated Last Contact Date in the UI.
+> Test older and newer interactions, missing dates, interaction updates,
+> and deletion of the latest interaction. Preserve existing data and API
+> fields. Do not change the schema, migrations, or README. Run lint and
+> build. Report actual test results. Do not commit or push yet."
+
+Implemented in the API read model plus live client-side derivation on
+cards; 20-check suite verified (host + container).
+
+## Prompt 17 - End-to-End Workflow Testing (December 11, 2026) [original, quoted]
+
+> "Perform end-to-end data workflow testing on the current Networking CRM
+> implementation. Verify the complete workflow: UI -> API -> Prisma ORM ->
+> PostgreSQL -> API -> UI. ... Use actual API requests and PostgreSQL
+> queries ... Use temporary fictional test records and clean up only
+> records created by this test ... Do not modify application code or
+> README. Do not commit or push."
+
+Outcome: 49/49 E2E checks PASS (later grown to 50; see Prompt 21), all
+regression suites green, database restored to baseline. Two early suite
+FAILs were traced to test-script bugs (wrong DB enum expectation, a
+forgotten sibling interaction, a cleanup gap), not application bugs.
+
+## Prompt 18 - Subagent Capability Question (December 11, 2026) [original, quoted]
+
+> "Do you support child agents or subagents for paralleltesting?"
+
+Answered: subagents available but unsuitable for shared-state test
+execution; sequential suites recommended.
+
+## Prompt 19 - Parallel Delegated Testing (December 11, 2026) [original, quoted]
+
+> "act as the parent agent and delegate: Agent 1: End-to-end data workflow
+> and relational CRUD. Agent 2: Docker integration and data persistence.
+> Agent 3: Fresh database and Prisma migrations. Agent 4: Seed data and
+> idempotency. Agent 5: README setup reproducibility. Run independent tasks
+> in parallel. Seed testing must wait for migration testing to finish. Use
+> isolated Compose projects, ports, databases, and named volumes ... Do not
+> modify application code or README. Do not commit or push."
+
+Outcome (isolated projects verified before launch; Agent 4 sequenced after
+Agent 3): all five areas green with findings - image hygiene PASS,
+fresh-boot migrations PASS, README reproducibility PASS with a hardcoded
+port defect, seed:networking idempotent, and two reported failures
+(seed-blog-posts module error; seed:projects missing src/data) that
+prompted the follow-up fixes below.
+
+## Prompt 20 - Fix the Blog Seed (December 11, 2026) [original, quoted]
+
+> "Fix the blog seed failure reported by Agent 4. Resolve the Node ESM
+> import issue and inspect the dependencies used by the blog seed script.
+> Make the documented blog seed command work both on the host and inside
+> the Docker container. ... Preserve existing blog records. Run the
+> relevant tests, lint, and build. ... Do not commit or push."
+
+**Real bug fixed:** src/lib/blogs.js imported ./blog-constants without a
+.js extension - plain Node ESM cannot resolve extensionless relative
+imports (only the Next.js bundler can). One-line fix; verified on the host
+(skip guard, file hash unchanged) and in a fresh container (2 posts created,
+served through /api/blogs and /blogs/<slug>, idempotent re-run).
+
+## Prompt 21 - Fix the Project Seed in Docker (December 11, 2026) [original, quoted]
+
+> "Fix the project seed failure inside the Docker container. Ensure all
+> required seed dependencies are available in the runtime image. ... Rebuild
+> and test in an isolated environment. ... Do not modify README, commit, or
+> push."
+
+**Finding: no application bug.** The container failure had been caused by
+the test harness itself: obocopy /XD data excludes any directory named
+data at any depth, silently stripping src/data/ from sandbox build
+contexts. The image always contained /app/src/data/projects.js. Verified
+with a corrected sandbox (absolute /XD paths): seed works in container
+and on host, idempotent, data lands on the app volume and renders at
+/projects/<slug>.
+
+## Prompt 22 - Review the "Silent Truncation" Report (December 11, 2026) [original, quoted]
+
+> "Review the reported silent truncation of oversized notes. Reject input
+> exceeding the supported length with HTTP 400 and a clear field-level
+> validation error. Apply consistent client-side and server-side validation
+> ... Verify boundary lengths, oversized inputs, and unchanged database
+> records after rejected requests. ... Do not modify README, commit, or
+> push."
+
+**Finding: false report.** The original probe sent 600 characters against a
+1000-character limit and mislabeled the correct 201 as truncation. Server
+validators already reject over-length fields (verified: max stored in full,
+max+1 rejected 400 on POST/PUT/PATCH for every bounded field across all
+three endpoints; client maxLength attributes already match). Test-script
+corrections only - no application changes.
+
+## Prompt 23 - Dockerfile and Compose Review (December 11, 2026) [original, quoted]
+
+> "Review the current Dockerfile and Compose configuration. Verify whether
+> the Dockerfile actually uses a single-stage or multi-stage build. Review
+> whether the hardcoded application image name can cause conflicts between
+> isolated environments. Recommend minimal configuration improvements. Do
+> not restructure the Docker build or modify files yet."
+
+Findings: the build is multi-stage in form but ships a full single-slab
+image (devDependencies included - the Prisma CLI is required at startup as
+written); the hardcoded image: portfolio-website-app tag is the one
+non-isolated resource across environments (verified by comparing running
+container image IDs to the shared tag).
+
+## Prompt 24 - Parameterize the Image Tag (December 11, 2026) [original, quoted]
+
+> "Apply recommendation 1 only. Verify image isolation across Compose
+> environments and confirm the default configuration still works. Keep the
+> current Dockerfile structure unchanged. Do not update README yet, commit,
+> or push."
+
+Applied image: ${APP_IMAGE_NAME:-portfolio-website-app}; verified an
+isolated environment builds and runs its own tag while the default tag's
+image ID stayed byte-identical.
+
+## Prompt 25 - Rewrite the README (December 11, 2026) [original, quoted]
+
+> "Update README.md based on the current implementation, configuration
+> files, and verified test results. Before editing, confirm the status of
+> the previously reported blog seed, project seed, and oversized notes
+> validation issues. ... Use the actual GitHub repository URL. ... Do not
+> infer or reconstruct any external grading rubric. Modify README.md only.
+> Report any remaining discrepancies. Do not commit or push."
+
+README rewritten against the implementation with verified results and
+honest NOT VERIFIED rows; the three reported issues confirmed (fixed /
+false alarm / false alarm).
+
+## Prompt 26 - README Accuracy Review (December 11, 2026) [original, quoted]
+
+> "Perform a final technical accuracy review of README.md. ... Separate
+> Docker and host-development instructions. Explain that custom DB_PORT
+> values require a matching host DATABASE_URL. Correct validation wording
+> to distinguish database reads for relationship checks from database
+> writes. Document the UTC date-validation boundary as a known limitation.
+> Include verified blog and project seed test results. ... Remove
+> unnecessary development-phase terminology ..."
+
+Re-verified all three seeds inside Docker against the running app's storage
+before documenting; setup section now separates the in-Docker and host seed
+paths and documents the DB_PORT/DATABASE_URL coupling.
+
+## Prompt 27 - README Editorial Pass (December 11, 2026) [original, quoted]
+
+> "Make a final minor editorial correction to README.md: Remove 'permanent'
+> from the interaction history description. Replace 'before any Prisma
+> call' with accurate wording about validation before database writes.
+> Clarify that Prisma CLI is also used at container startup. Correct the
+> UTC limitation: users behind UTC may be allowed to enter their local
+> tomorrow. Ensure regression testing claims match actual evidence. Use
+> curl.exe in Windows PowerShell examples. Keep everything else unchanged."
+
+Applied exactly; the E2E suite was re-run to get the exact check count
+(50/50) quoted in the README.
+
+## Prompt 28 - Pre-Release Repository Review (December 11, 2026) [original, quoted]
+
+> "Perform a final pre-release repository review. ... Do not fabricate or
+> reconstruct prompt history. Do not modify files, commit, or push yet."
+
+Findings: secrets scan clean; ignore rules verified; clean-checkout
+simulation proved the untracked Dockerfile/.dockerignore would break a
+fresh clone - release preparation (this entry) followed.
+
+## Verification Results (Database Upgrade Phase)
+
+| Check | Result |
+| --- | --- |
+| E2E relational CRUD workflow suite | PASS - 50/50 checks |
+| API regression suite | PASS - 39/39 |
+| Date validation (past/today/future/invalid; host + UTC container) | PASS - 19/19 |
+| Derived lastContactDate lifecycle | PASS - 20/20 |
+| Length boundaries (max stored in full, max+1 rejected 400) | PASS - 23/23 |
+| Fresh-environment migrations + seed idempotency (3 seeds, in-container) | PASS |
+| Docker image hygiene; persistence across down/up/restart; image-tag isolation | PASS |
+| npm run lint / npm run build | PASS - exit 0 |
+| Manual browser interaction testing | NOT VERIFIED - no browser automation available |
+| npm audit remediation | NOT DONE (per instruction); 12 findings (7 moderate, 4 high, 1 critical), 4 high production-only, documented in README |
+
+### Git
+
+Commits 5571104, ee6b23b, 08fec25, 7cbbbc7 (Phases 1-4) pushed to
+origin/main in November; Phase 5 Docker configuration and the December
+improvements were kept uncommitted through the review phase (per
+instruction) and committed in logical units at release preparation. See
+the repository history for the exact release commit SHAs.
