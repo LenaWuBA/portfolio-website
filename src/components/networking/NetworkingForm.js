@@ -9,6 +9,7 @@ import {
   NETWORKING_STATUS_LABELS,
   NETWORKING_STATUSES,
   NOTES_MAX_LENGTH,
+  currentUtcDate,
 } from "@/lib/networking-constants";
 import FieldError, { errorInputClasses, inputClasses } from "@/components/goals/FieldError";
 
@@ -21,6 +22,7 @@ export default function NetworkingForm({
 }) {
   const isEditing = Boolean(initialContact);
   const idPrefix = isEditing ? "edit" : "new";
+  const todayIso = currentUtcDate();
   const initialOrgChoice = initialContact?.organizationId
     ? `org:${initialContact.organizationId}`
     : "none";
@@ -224,7 +226,7 @@ export default function NetworkingForm({
             htmlFor={`${idPrefix}-networking-date`}
             className="block text-sm font-semibold text-slate-900"
           >
-            Contact date <span aria-hidden="true">*</span>
+            Contact date (manual) <span aria-hidden="true">*</span>
             <span className="sr-only">(required)</span>
           </label>
           <input
@@ -232,12 +234,24 @@ export default function NetworkingForm({
             id={`${idPrefix}-networking-date`}
             name="contactDate"
             defaultValue={initialContact?.contactDate ?? ""}
+            max={todayIso}
             required
             aria-required="true"
             aria-invalid={errors.contactDate ? "true" : undefined}
-            aria-describedby={errors.contactDate ? `${idPrefix}-networking-date-error` : undefined}
+            aria-describedby={
+              errors.contactDate
+                ? `${idPrefix}-networking-date-error`
+                : `${idPrefix}-networking-date-hint`
+            }
             className={errors.contactDate ? errorInputClasses : inputClasses}
           />
+          <p
+            id={`${idPrefix}-networking-date-hint`}
+            className="mt-1 text-xs text-slate-500"
+          >
+            Manually entered by you. The calculated Last Contact Date on the
+            card also includes logged interactions.
+          </p>
           <FieldError id={`${idPrefix}-networking-date-error`} message={errors.contactDate} />
         </div>
       </div>

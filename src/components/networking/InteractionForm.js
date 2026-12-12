@@ -5,22 +5,30 @@ import {
   INTERACTION_NOTES_MAX_LENGTH,
   INTERACTION_TYPE_LABELS,
   INTERACTION_TYPES,
+  currentUtcDate,
 } from "@/lib/interactions-constants";
 import FieldError, { errorInputClasses, inputClasses } from "@/components/goals/FieldError";
 
 export default function InteractionForm({
   initialInteraction = null,
+  contacts = null,
+  initialContactId = "",
   submitLabel,
   onSubmit,
   onCancel = null,
 }) {
   const isEditing = Boolean(initialInteraction);
   const idPrefix = isEditing ? "edit-interaction" : "new-interaction";
+  const showContactSelect = Array.isArray(contacts);
+  const todayIso = currentUtcDate();
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function validateLocally(values) {
     const errors = {};
+    if (showContactSelect && !values.contactId) {
+      errors.contactId = "Please select a contact.";
+    }
     if (!values.type) errors.type = "Please choose an interaction type.";
     if (!values.date) errors.date = "Please enter the interaction date.";
     return errors;
@@ -34,6 +42,9 @@ export default function InteractionForm({
       type: String(formData.get("type") ?? "").trim(),
       date: String(formData.get("date") ?? "").trim(),
       notes: String(formData.get("notes") ?? "").trim(),
+      contactId: showContactSelect
+        ? String(formData.get("contactId") ?? "").trim()
+        : "",
     };
 
     const localErrors = validateLocally(values);
@@ -64,6 +75,36 @@ export default function InteractionForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      {showContactSelect && (
+        <div>
+          <label
+            htmlFor={`${idPrefix}-contact`}
+            className="block text-sm font-semibold text-slate-900"
+          >
+            Contact <span aria-hidden="true">*</span>
+            <span className="sr-only">(required)</span>
+          </label>
+          <select
+            id={`${idPrefix}-contact`}
+            name="contactId"
+            defaultValue={initialContactId || (isEditing ? initialInteraction?.contactId ?? "" : "")}
+            required
+            aria-required="true"
+            aria-invalid={errors.contactId ? "true" : undefined}
+            aria-describedby={errors.contactId ? `${idPrefix}-contact-error` : undefined}
+            className={errors.contactId ? errorInputClasses : inputClasses}
+          >
+            <option value="">Select a contact...</option>
+            {contacts.map((contact) => (
+              <option key={contact.id} value={contact.id}>
+                {contact.name}
+              </option>
+            ))}
+          </select>
+          <FieldError id={`${idPrefix}-contact-error`} message={errors.contactId} />
+        </div>
+      )}
+
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label
@@ -105,6 +146,7 @@ export default function InteractionForm({
             id={`${idPrefix}-date`}
             name="date"
             defaultValue={initialInteraction?.date ?? ""}
+            max={todayIso}
             required
             aria-required="true"
             aria-invalid={errors.date ? "true" : undefined}
@@ -144,7 +186,7 @@ export default function InteractionForm({
         >
           {isSubmitting ? "Saving..." : submitLabel}
         </button>
-        {isEditing && onCancel && (
+        {onCancel && (
           <button
             type="button"
             onClick={onCancel}
