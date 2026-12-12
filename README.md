@@ -3,7 +3,8 @@
 A personal portfolio website with a relational database backend, built for the
 ISBA 2438 course project. The original portfolio (Next.js) is upgraded with
 **PostgreSQL + Prisma** running in **Docker Compose**: the Networking Tracker
-is now a personal CRM built on three related models.
+is now a personal CRM built on three related models. Licensed under the
+[MIT License](LICENSE).
 
 Repository: <https://github.com/LenaWuBA/portfolio-website>
 
@@ -459,7 +460,6 @@ pages. See `PROMPT_LOG.md` for the development history.
 
 **Limitations (reported as found):**
 
-- **No license file** — the repository has no LICENSE.
 - **npm audit:** 12 vulnerabilities (1 critical, 4 high, 7 moderate) in the
   full tree; production-only analysis shows 4 high, all in the Prisma CLI
   toolchain (`@prisma/config` → `deepmerge-ts`, `effect`) — build-time
